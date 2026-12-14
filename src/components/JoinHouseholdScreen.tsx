@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
-import { useCreateHousehold, useJoinHousehold } from '../hooks/useHouseholdActions'
+import { useQueryClient } from '@tanstack/react-query'
+import { supabase } from '../lib/supabase'
 
 // [1, 2, 3, …, 31]
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
@@ -23,11 +24,24 @@ export function JoinHouseholdScreen() {
 
 function JoinForm() {
   const [code, setCode] = useState('')
-  const joinHousehold = useJoinHousehold()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const queryClient = useQueryClient()
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    joinHousehold.mutate(code)
+    setLoading(true)
+    setError('')
+
+    const { error } = await supabase.rpc('join_household', { p_code: code })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      // Le foyer a changé : on recharge l'appartenance pour afficher l'accueil
+      await queryClient.invalidateQueries({ queryKey: ['membership'] })
+    }
+    setLoading(false)
   }
 
   return (
@@ -52,18 +66,18 @@ function JoinForm() {
         Demande-le au gestionnaire du foyer
       </p>
 
-      {joinHousehold.isError && (
+      {error && (
         <p role="alert" className="text-sm font-medium text-danger">
-          {joinHousehold.error.message}
+          {error}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={joinHousehold.isPending}
+        disabled={loading}
         className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
       >
-        {joinHousehold.isPending ? 'Patiente…' : 'Rejoindre le foyer'}
+        {loading ? 'Patiente…' : 'Rejoindre le foyer'}
       </button>
     </form>
   )
@@ -72,11 +86,27 @@ function JoinForm() {
 function CreateForm() {
   const [name, setName] = useState('')
   const [referenceDay, setReferenceDay] = useState(5)
-  const createHousehold = useCreateHousehold()
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const queryClient = useQueryClient()
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
-    createHousehold.mutate({ name, referenceDay })
+    setLoading(true)
+    setError('')
+
+    const { error } = await supabase.rpc('create_household', {
+      p_name: name,
+      p_reference_day: referenceDay,
+    })
+
+    if (error) {
+      setError(error.message)
+    } else {
+      // Le foyer a changé : on recharge l'appartenance pour afficher l'accueil
+      await queryClient.invalidateQueries({ queryKey: ['membership'] })
+    }
+    setLoading(false)
   }
 
   return (
@@ -114,18 +144,18 @@ function CreateForm() {
         </select>
       </label>
 
-      {createHousehold.isError && (
+      {error && (
         <p role="alert" className="text-sm font-medium text-danger">
-          {createHousehold.error.message}
+          {error}
         </p>
       )}
 
       <button
         type="submit"
-        disabled={createHousehold.isPending || name.trim() === ''}
+        disabled={loading || name.trim() === ''}
         className="h-13 rounded-2xl border-2 border-brand font-bold text-brand disabled:opacity-60"
       >
-        {createHousehold.isPending ? 'Patiente…' : 'Créer et devenir gestionnaire'}
+        {loading ? 'Patiente…' : 'Créer et devenir gestionnaire'}
       </button>
     </form>
   )
