@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatEuros } from './money'
+import { formatAmount, formatEuros, eurosToCents } from './money'
 
 // Intl.NumberFormat sépare les milliers avec une « espace fine insécable »
 // (le caractère Unicode U+202F), et non avec une espace normale.
@@ -22,5 +22,19 @@ describe('formatAmount', () => {
 describe('formatEuros', () => {
   it('ajoute le symbole €', () => {
     expect(formatEuros(174000)).toBe(`1${NNBSP}740 €`)
+  })
+})
+describe('eurosToCents', () => {
+  it('accepte la virgule et le point', () => {
+    expect(eurosToCents('24,50')).toBe(2450)
+    expect(eurosToCents('24.50')).toBe(2450)
+  })
+
+  it("corrige les erreurs d'arrondi de JavaScript", () => {
+    expect(eurosToCents('19,99')).toBe(1999)
+  })
+
+  it("renvoie NaN si ce n'est pas un nombre", () => {
+    expect(eurosToCents('abc')).toBeNaN()
   })
 })

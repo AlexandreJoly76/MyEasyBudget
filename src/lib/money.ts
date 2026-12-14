@@ -17,3 +17,9 @@ export function formatAmount(cents: number): string {
 export function formatEuros(cents: number): string {
   return `${formatAmount(cents)} €`
 }
+
+/** Transforme un montant tapé par l'utilisateur en centimes : "24,50" → 2450 */
+export function eurosToCents(text: string): number {
+  const euros = Number(text.replace(',', '.'))
+  return Math.round(euros * 100)
+}
