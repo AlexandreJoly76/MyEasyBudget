@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 export type Membership = {
   household_id: string
   role: 'manager' | 'member'
+  household: { name: string; reference_day: number }
 }
 
 export function useMembership(userId: string) {
@@ -12,9 +13,10 @@ export function useMembership(userId: string) {
     queryFn: async (): Promise<Membership | null> => {
       const { data, error } = await supabase
         .from('members')
-        .select('household_id, role')
+        .select('household_id, role, household:households(name, reference_day)')
         .eq('user_id', userId)
         .maybeSingle()
+        .overrideTypes<Membership, { merge: false }>()
 
       if (error) throw error
       return data

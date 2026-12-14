@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
+import { getPeriod } from './lib/period'
 import { useMembership } from './hooks/useMembership'
 import { LoginScreen } from './components/LoginScreen'
 import { SavingsCard } from './components/SavingsCard'
@@ -27,6 +28,7 @@ function App() {
 }
 
 function AuthenticatedApp({ session }: { session: Session }) {
+  const [today] = useState(() => new Date())
   const membership = useMembership(session.user.id)
 
   if (membership.isPending) return null
@@ -53,13 +55,17 @@ function AuthenticatedApp({ session }: { session: Session }) {
   }
 
   const roleLabel = membership.data.role === 'manager' ? 'gestionnaire' : 'membre'
+  const period = getPeriod(today, membership.data.household.reference_day)
 
   return (
     <main className="mx-auto min-h-svh max-w-md px-5 pt-12">
       <p className="text-sm font-medium text-muted">
-        5 nov. – 4 déc. · 17 jours restants
+        {formatShortDay(period.start)} – {formatShortDay(period.end)} · {period.daysLeft}{' '}
+        {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
       </p>
-      <h1 className="font-title text-3xl font-bold tracking-tight">Budget du foyer</h1>
+      <h1 className="font-title text-3xl font-bold tracking-tight">
+        {membership.data.household.name}
+      </h1>
       <SavingsCard remainingCents={226880} minimumCents={174000} />
       <ExpenseForm householdId={membership.data.household_id} />
       <ExpenseList
@@ -87,6 +93,15 @@ function LogoutButton() {
       Se déconnecter
     </button>
   )
+}
+
+/** "2026-12-05" → "5 déc." */
+function formatShortDay(day: string): string {
+  return new Date(day).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
 }
 
 export default App
