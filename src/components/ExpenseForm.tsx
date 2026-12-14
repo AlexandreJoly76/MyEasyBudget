@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 
@@ -13,6 +13,7 @@ const DEFAULT_CATEGORIES = [
 ]
 
 export function ExpenseForm({ householdId }: { householdId: string }) {
+  const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [note, setNote] = useState('')
@@ -72,6 +73,7 @@ export function ExpenseForm({ householdId }: { householdId: string }) {
     setSuccess(`Dépense de ${formatEuros(amountCents)} ajoutée.`)
     setAmount('')
     setNote('')
+    await queryClient.invalidateQueries({ queryKey: ['expenses'] })
   }
 
   if (categories.isPending) return null
