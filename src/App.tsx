@@ -4,6 +4,7 @@ import { supabase } from './lib/supabase'
 import { useMembership } from './hooks/useMembership'
 import { LoginScreen } from './components/LoginScreen'
 import { SavingsCard } from './components/SavingsCard'
+import { JoinHouseholdScreen } from './components/JoinHouseholdScreen'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -39,13 +40,12 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
   if (!membership.data) {
     return (
-      <main className="mx-auto max-w-md px-5 pt-12">
-        <h1 className="font-title text-3xl font-bold tracking-tight">
-          Rejoins ton foyer
-        </h1>
-        <p className="mt-2 text-muted">Tu n'as pas encore de foyer (écran à venir).</p>
-        <LogoutButton />
-      </main>
+      <>
+        <JoinHouseholdScreen />
+        <div className="pb-7 text-center">
+          <LogoutButton />
+        </div>
+      </>
     )
   }
 
