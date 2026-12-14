@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
@@ -7,18 +8,27 @@ type Expense = {
   amount_cents: number
   note: string | null
   spent_on: string
+  created_by: string | null
   category: { name: string }
   author: { display_name: string } | null
 }
 
-export function ExpenseList({ householdId }: { householdId: string }) {
+type ExpenseListProps = {
+  householdId: string
+  userId: string
+  isManager: boolean
+}
+
+export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps) {
+  const [error, setError] = useState('')
+
   const expenses = useQuery({
     queryKey: ['expenses', householdId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('expenses')
         .select(
-          'id, amount_cents, note, spent_on, category:categories(name), author:profiles(display_name)',
+          'id, amount_cents, note, spent_on, created_by, category:categories(name), author:profiles(display_name)',
         )
         .eq('household_id', householdId)
         .order('spent_on', { ascending: false })
@@ -29,6 +39,20 @@ export function ExpenseList({ householdId }: { householdId: string }) {
       return data
     },
   })
+
+  async function deleteExpense(expense: Expense) {
+    const amount = formatEuros(expense.amount_cents)
+    if (!window.confirm(`Supprimer la dépense de ${amount} ?`)) return
+
+    setError('')
+    const { error } = await supabase.from('expenses').delete().eq('id', expense.id)
+
+    if (error) {
+      setError(error.message)
+      return
+    }
+    await expenses.refetch()
+  }
 
   if (expenses.isPending) return null
 
@@ -48,6 +72,12 @@ export function ExpenseList({ householdId }: { householdId: string }) {
         <p className="mt-3 text-sm text-muted">Aucune dépense pour le moment.</p>
       )}
 
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
+
       <ul className="divide-y divide-line">
         {expenses.data.map((expense) => (
           <li key={expense.id} className="flex items-center justify-between gap-3 py-3">
@@ -59,9 +89,18 @@ export function ExpenseList({ householdId }: { householdId: string }) {
               </p>
               {expense.note && <p className="text-sm wrap-break-word">{expense.note}</p>}
             </div>
-            <p className="shrink-0 font-title font-bold">
-              {formatEuros(expense.amount_cents)}
-            </p>
+            <div className="shrink-0 text-right">
+              <p className="font-title font-bold">{formatEuros(expense.amount_cents)}</p>
+              {(isManager || expense.created_by === userId) && (
+                <button
+                  type="button"
+                  onClick={() => deleteExpense(expense)}
+                  className="py-2 text-sm font-semibold text-danger"
+                >
+                  Supprimer
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

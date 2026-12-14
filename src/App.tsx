@@ -62,7 +62,11 @@ function AuthenticatedApp({ session }: { session: Session }) {
       <h1 className="font-title text-3xl font-bold tracking-tight">Budget du foyer</h1>
       <SavingsCard remainingCents={226880} minimumCents={174000} />
       <ExpenseForm householdId={membership.data.household_id} />
-      <ExpenseList householdId={membership.data.household_id} />
+      <ExpenseList
+        householdId={membership.data.household_id}
+        userId={session.user.id}
+        isManager={membership.data.role === 'manager'}
+      />
       {membership.data.role === 'manager' && <InviteCard />}
 
       <p className="mt-6 text-sm text-muted">
