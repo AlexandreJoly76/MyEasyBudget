@@ -53,6 +53,7 @@ Les variables d'environnement sont listées dans `.env.example`, à remplir dans
 - Toute nouvelle table active la RLS et définit ses policies avec `my_household_id()` et `is_manager()`. La sécurité repose sur la RLS, pas sur l'interface.
 - Les fonctions `security definer` fixent `search_path = ''` ; celles appelées par l'app retirent l'accès à `public` et `anon`, puis l'accordent à `authenticated`.
 
-## Provisoire
+## Avancement
 
-- `SavingsCard` reçoit des montants de démonstration écrits en dur dans `src/App.tsx`.
+L'état du projet, ce qui est provisoire et ce qui reste à faire sont suivis dans `.claude/AVANCEMENT.md`.
+Le lire en début de session et le mettre à jour à la fin de chaque étape.
