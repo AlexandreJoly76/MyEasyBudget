@@ -69,7 +69,11 @@ function AuthenticatedApp({ session }: { session: Session }) {
       <h1 className="font-title text-3xl font-bold tracking-tight">
         {membership.data.household.name}
       </h1>
-      <SavingsCard remainingCents={226880} minimumCents={174000} />
+      <SavingsCard
+        householdId={membership.data.household_id}
+        periodStart={period.start}
+        periodEnd={period.end}
+      />
       <ExpenseForm householdId={membership.data.household_id} />
       <ExpenseList
         householdId={membership.data.household_id}

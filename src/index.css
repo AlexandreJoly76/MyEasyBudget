@@ -14,6 +14,7 @@
   --c-on-brand: #ffffff; /* texte posé sur le vert principal */
   --c-hero: #0b5e50; /* carte « Potentiellement économisable » */
   --c-hero-muted: #cdebe3; /* texte secondaire sur cette carte */
+  --c-on-hero: #ffffff; /* texte principal sur cette carte */
   --c-warning: #b7690a; /* enveloppe presque pleine */
   --c-warning-soft: #fcebd2;
   --c-danger: #a32e0c; /* enveloppe dépassée, déficit */
@@ -32,6 +33,7 @@
     --c-on-brand: #06241d;
     --c-hero: #0f4a3f;
     --c-hero-muted: #c4e6dc;
+    --c-on-hero: #ffffff;
     --c-warning: #f0a64a;
     --c-warning-soft: #3a2a12;
     --c-danger: #ffb59b;
@@ -51,6 +53,7 @@
   --color-on-brand: var(--c-on-brand);
   --color-hero: var(--c-hero);
   --color-hero-muted: var(--c-hero-muted);
+  --color-on-hero: var(--c-on-hero);
   --color-warning: var(--c-warning);
   --color-warning-soft: var(--c-warning-soft);
   --color-danger: var(--c-danger);

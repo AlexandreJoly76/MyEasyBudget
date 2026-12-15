@@ -74,6 +74,7 @@ export function ExpenseForm({ householdId }: { householdId: string }) {
     setAmount('')
     setNote('')
     await queryClient.invalidateQueries({ queryKey: ['expenses'] })
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
   if (categories.isPending) return null

@@ -7,13 +7,11 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 21 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 22 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
 Les 7 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
-**Prochaine étape : 22, le vrai calcul dans `SavingsCard`.**
-Pour cette étape :
-- mettre le calcul du reste dans une fonction de `src/lib/`, avec des tests ;
-- remplacer `text-white` et `bg-white/20` de `SavingsCard` par des classes du thème.
+**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : proposer le salaire
+de la période précédente, ou l'écran Enveloppes avec les budgets).
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -36,13 +34,12 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 19 | Période réelle du budget avec `getPeriod` |
 | 20 | Salaires : chacun saisit le sien, tout le foyer les voit |
 | 21 | Charges fixes : le gestionnaire les gère, tout le foyer les voit |
+| 22 | Vrai montant économisable : `computeSavings` testé, carte recalculée après chaque saisie |
 
 ## Provisoire
 
-- `SavingsCard` reçoit des montants écrits en dur dans `src/App.tsx` (2 268,80 € et 1 740 €).
-  À remplacer à l'étape 22 par :
-  - reste = salaires − charges fixes − dépenses de la période ;
-  - minimum épargnable = salaires − charges fixes − total des budgets d'enveloppes.
+- Les charges fixes comptent avec leur montant actuel dans chaque période, même passée :
+  elles ne sont pas encore copiées dans les dépenses de chaque période (voir « À faire plus tard »).
 
 ## À faire plus tard
 

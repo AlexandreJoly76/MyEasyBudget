@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 
@@ -18,6 +18,7 @@ type FixedChargesCardProps = {
 }
 
 export function FixedChargesCard({ householdId, isManager }: FixedChargesCardProps) {
+  const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
   const [debitDay, setDebitDay] = useState(1)
@@ -59,6 +60,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     setName('')
     setAmount('')
     await fixedCharges.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
   async function deleteFixedCharge(fixedCharge: FixedCharge) {
@@ -75,6 +77,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
       return
     }
     await fixedCharges.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
   if (fixedCharges.isPending) return null

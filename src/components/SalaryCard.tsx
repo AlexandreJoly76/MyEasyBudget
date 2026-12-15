@@ -1,5 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 
@@ -16,6 +16,7 @@ type SalaryCardProps = {
 }
 
 export function SalaryCard({ householdId, userId, periodStart }: SalaryCardProps) {
+  const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -54,6 +55,7 @@ export function SalaryCard({ householdId, userId, periodStart }: SalaryCardProps
     }
     setAmount('')
     await salaries.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
   if (salaries.isPending) return null

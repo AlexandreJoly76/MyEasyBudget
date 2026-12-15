@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
 
@@ -20,6 +20,7 @@ type ExpenseListProps = {
 }
 
 export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps) {
+  const queryClient = useQueryClient()
   const [error, setError] = useState('')
 
   const expenses = useQuery({
@@ -52,6 +53,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
       return
     }
     await expenses.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
   if (expenses.isPending) return null
