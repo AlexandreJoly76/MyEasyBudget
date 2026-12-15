@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Navigate, Route, Routes } from 'react-router'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import { supabase } from './lib/supabase'
-import { getPeriod } from './lib/period'
+import { getPeriod, listPastPeriods } from './lib/period'
+import { formatShortDay } from './lib/day'
 import { useMembership } from './hooks/useMembership'
 import { LoginScreen } from './components/LoginScreen'
 import { SavingsCard } from './components/SavingsCard'
 import { JoinHouseholdScreen } from './components/JoinHouseholdScreen'
 import { SalaryCard } from './components/SalaryCard'
 import { SalaryReminder } from './components/SalaryReminder'
+import { ClosureReminder } from './components/ClosureReminder'
+import { ClosuresScreen } from './components/ClosuresScreen'
 import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
@@ -64,6 +67,12 @@ function AuthenticatedApp({ session }: { session: Session }) {
   const isManager = membership.data.role === 'manager'
   const roleLabel = isManager ? 'gestionnaire' : 'membre'
   const period = getPeriod(today, membership.data.household.reference_day)
+  // Les périodes terminées depuis la création du foyer, à clôturer ou déjà clôturées
+  const pastPeriods = listPastPeriods(
+    membership.data.household.created_at.slice(0, 10),
+    today,
+    membership.data.household.reference_day,
+  )
 
   return (
     <>
@@ -81,6 +90,9 @@ function AuthenticatedApp({ session }: { session: Session }) {
             path="/"
             element={
               <>
+                {isManager && (
+                  <ClosureReminder householdId={householdId} pastPeriods={pastPeriods} />
+                )}
                 <SalaryReminder
                   userId={session.user.id}
                   periodStart={period.start}
@@ -117,7 +129,20 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <Route
             path="/epargne"
             element={
-              <p className="mt-6 text-muted">L'épargne du foyer arrive bientôt.</p>
+              <>
+                <Link
+                  to="/cloture"
+                  className="mt-6 flex min-h-14 flex-col justify-center rounded-2xl border border-line bg-surface px-4 py-3"
+                >
+                  <span className="font-bold">Clôturer ou modifier une période ›</span>
+                  <span className="text-sm text-muted">
+                    Change les chiffres ou le montant épargné d'une période terminée
+                  </span>
+                </Link>
+                <p className="mt-6 text-muted">
+                  L'historique de l'épargne arrive bientôt.
+                </p>
+              </>
             }
           />
           <Route
@@ -140,6 +165,16 @@ function AuthenticatedApp({ session }: { session: Session }) {
               </>
             }
           />
+          <Route
+            path="/cloture"
+            element={
+              <ClosuresScreen
+                householdId={householdId}
+                isManager={isManager}
+                pastPeriods={pastPeriods}
+              />
+            }
+          />
           {/* Une adresse inconnue ramène à l'accueil */}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
@@ -160,15 +195,6 @@ function LogoutButton() {
       Se déconnecter
     </button>
   )
-}
-
-/** "2026-12-05" → "5 déc." */
-function formatShortDay(day: string): string {
-  return new Date(day).toLocaleDateString('fr-FR', {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  })
 }
 
 export default App

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatEuros, eurosToCents } from './money'
+import { formatAmount, formatEuros, eurosToCents, centsToEurosText } from './money'
 
 // Intl.NumberFormat sépare les milliers avec une « espace fine insécable »
 // (le caractère Unicode U+202F), et non avec une espace normale.
@@ -37,5 +37,16 @@ describe('eurosToCents', () => {
 
   it("renvoie NaN si ce n'est pas un nombre", () => {
     expect(eurosToCents('abc')).toBeNaN()
+  })
+})
+
+describe('centsToEurosText', () => {
+  it('écrit le montant avec une virgule, sans espace', () => {
+    expect(centsToEurosText(118050)).toBe('1180,5')
+    expect(centsToEurosText(118000)).toBe('1180')
+  })
+
+  it('redonne le même montant avec eurosToCents', () => {
+    expect(eurosToCents(centsToEurosText(1999))).toBe(1999)
   })
 })

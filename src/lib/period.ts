@@ -23,6 +23,7 @@ export function getPeriod(today: Date, referenceDay: number) {
     end: toIsoDay(nextStart - ONE_DAY),
     daysLeft: (nextStart - todayTime) / ONE_DAY, // aujourd'hui compris
     previousStart: toIsoDay(previousStart), // début de la période d'avant
+    previousEnd: toIsoDay(start - ONE_DAY), // fin de la période d'avant
   }
 }
 
@@ -35,4 +36,35 @@ function getReferenceTime(year: number, month: number, referenceDay: number): nu
 /** Donne le format de la base de données : "2026-12-05" */
 function toIsoDay(time: number): string {
   return new Date(time).toISOString().slice(0, 10)
+}
+
+export type PastPeriod = {
+  start: string
+  end: string
+}
+
+/**
+ * Les périodes déjà terminées depuis firstDay (par exemple la création du foyer),
+ * de la plus récente à la plus ancienne. La période en cours n'en fait pas partie.
+ */
+export function listPastPeriods(
+  firstDay: string,
+  today: Date,
+  referenceDay: number,
+): PastPeriod[] {
+  const periods: PastPeriod[] = []
+  let period = getPeriod(today, referenceDay)
+
+  // On recule d'une période à chaque tour, tant qu'elle se termine après firstDay
+  while (period.previousEnd >= firstDay) {
+    periods.push({ start: period.previousStart, end: period.previousEnd })
+    period = getPeriod(toLocalDate(period.previousStart), referenceDay)
+  }
+  return periods
+}
+
+/** "2026-11-05" → le 5 novembre 2026 à minuit, heure locale (comme getPeriod l'attend) */
+function toLocalDate(day: string): Date {
+  const [year, month, date] = day.split('-').map(Number)
+  return new Date(year, month - 1, date)
 }

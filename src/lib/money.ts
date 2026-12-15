@@ -23,3 +23,8 @@ export function eurosToCents(text: string): number {
   const euros = Number(text.replace(',', '.'))
   return Math.round(euros * 100)
 }
+
+/** L'inverse de eurosToCents, pour pré-remplir un champ : 118050 → "1180,5" */
+export function centsToEurosText(cents: number): string {
+  return String(cents / 100).replace('.', ',')
+}

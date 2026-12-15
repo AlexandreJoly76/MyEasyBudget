@@ -22,16 +22,17 @@ export function computeSavings({
   budgets,
 }: SavingsInput) {
   // Une enveloppe sans budget ne réserve rien
-  const budgetsTotal = sum(budgets.filter((budget) => budget !== null))
-  const availableCents = sum(salaries) - sum(fixedCharges)
+  const budgetsTotal = sumCents(budgets.filter((budget) => budget !== null))
+  const availableCents = sumCents(salaries) - sumCents(fixedCharges)
 
   return {
-    remainingCents: availableCents - sum(expenses),
+    remainingCents: availableCents - sumCents(expenses),
     minimumCents: availableCents - budgetsTotal,
   }
 }
 
-function sum(amounts: number[]): number {
+/** Additionne des montants en centimes */
+export function sumCents(amounts: number[]): number {
   let total = 0
   for (const amount of amounts) {
     total += amount

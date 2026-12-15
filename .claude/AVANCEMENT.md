@@ -7,11 +7,11 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 26 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
-Les 8 migrations sont appliquées sur Supabase. Rien n'est en cours.
+Les étapes 1 à 27 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 9 migrations sont appliquées sur Supabase.
 
-**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : la copie des charges fixes
-dans chaque période, ou le compte épargne).
+**Prochaine étape (28) : le compte épargne.** Écran Épargne avec le total (somme des `saved_cents`
+des clôtures), l'historique, et peut-être les versements et retraits.
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -39,17 +39,18 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 24 | Enveloppes : jauges (orange à 75 %, rouge au-delà de 100 %), budgets fixés par le gestionnaire |
 | 25 | Barre du bas et un écran par onglet (React Router), `rewrites` Vercel |
 | 26 | Rappel « Confirme ton salaire » sur l'accueil |
+| 27 | Clôture des périodes : bilan figé, épargne versée, périodes oubliées clôturables, chiffres corrigeables par le gestionnaire |
 
 ## Provisoire
 
-- L'écran Épargne affiche « arrive bientôt » : le compte épargne (versements, retraits) n'existe pas encore.
-- Les charges fixes comptent avec leur montant actuel dans chaque période, même passée :
-  elles ne sont pas encore copiées dans les dépenses de chaque période (voir « À faire plus tard »).
+- L'écran Épargne ne contient qu'un lien « Fins de période » vers `/cloture` : les clôtures enregistrent
+  l'épargne versée, mais le total et l'historique de l'épargne ne s'affichent pas encore.
 
 ## À faire plus tard
 
-- Charges fixes, suite : ajouter l'enveloppe et « active », puis copier chaque charge dans les dépenses
-  de la nouvelle période, pour qu'un changement de modèle ne modifie pas les périodes passées.
+- Charges fixes, suite : enveloppe, mise en pause (maquette).
+- Clôture, limite : pas d'historique des montants des charges fixes ; une période clôturée en retard
+  propose les montants actuels, que le gestionnaire corrige à la main si besoin.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
@@ -68,6 +69,8 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Charges fixes : tout le foyer les voit, seul le gestionnaire les ajoute, modifie et supprime.
 - Enveloppes et budgets : tout le foyer les voit, seul le gestionnaire les gère ; chaque membre ajoute ses dépenses.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
+- Les chiffres d'une période sont figés à sa clôture (table `period_closures`), au lieu de copier les charges fixes dans chaque période.
+- Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
 ## Questions ouvertes
 
