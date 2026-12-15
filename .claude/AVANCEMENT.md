@@ -7,11 +7,10 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 22 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 23 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
 Les 7 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
-**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : proposer le salaire
-de la période précédente, ou l'écran Enveloppes avec les budgets).
+**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : l'écran Enveloppes avec les budgets).
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -35,6 +34,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 20 | Salaires : chacun saisit le sien, tout le foyer les voit |
 | 21 | Charges fixes : le gestionnaire les gère, tout le foyer les voit |
 | 22 | Vrai montant économisable : `computeSavings` testé, carte recalculée après chaque saisie |
+| 23 | « Confirme ton salaire » : propose le salaire de la période précédente |
 
 ## Provisoire
 
@@ -46,7 +46,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Charges fixes, suite : ajouter l'enveloppe et « active », puis copier chaque charge dans les dépenses
   de la nouvelle période, pour qu'un changement de modèle ne modifie pas les périodes passées.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
-- Proposer le salaire de la période précédente et afficher « Confirme ton salaire ».
+- Remonter l'invitation « Confirme ton salaire » en haut de l'accueil : la carte des salaires est en bas de page.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Modifier une dépense, choisir sa date.

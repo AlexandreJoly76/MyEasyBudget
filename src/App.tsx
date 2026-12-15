@@ -84,6 +84,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
         householdId={membership.data.household_id}
         userId={session.user.id}
         periodStart={period.start}
+        previousPeriodStart={period.previousStart}
       />
       <FixedChargesCard
         householdId={membership.data.household_id}

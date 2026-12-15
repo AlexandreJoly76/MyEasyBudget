@@ -14,6 +14,7 @@ export function getPeriod(today: Date, referenceDay: number) {
   const alreadyStarted = todayTime >= getReferenceTime(year, month, referenceDay)
   const startMonth = alreadyStarted ? month : month - 1
 
+  const previousStart = getReferenceTime(year, startMonth - 1, referenceDay)
   const start = getReferenceTime(year, startMonth, referenceDay)
   const nextStart = getReferenceTime(year, startMonth + 1, referenceDay)
 
@@ -21,6 +22,7 @@ export function getPeriod(today: Date, referenceDay: number) {
     start: toIsoDay(start),
     end: toIsoDay(nextStart - ONE_DAY),
     daysLeft: (nextStart - todayTime) / ONE_DAY, // aujourd'hui compris
+    previousStart: toIsoDay(previousStart), // début de la période d'avant
   }
 }
 
