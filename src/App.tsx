@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { Navigate, Route, Routes } from 'react-router'
 import { supabase } from './lib/supabase'
 import { getPeriod } from './lib/period'
 import { useMembership } from './hooks/useMembership'
@@ -12,6 +13,7 @@ import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
 import { EnvelopesCard } from './components/EnvelopesCard'
+import { BottomNav } from './components/BottomNav'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -57,53 +59,88 @@ function AuthenticatedApp({ session }: { session: Session }) {
     )
   }
 
+  const householdId = membership.data.household_id
   const isManager = membership.data.role === 'manager'
   const roleLabel = isManager ? 'gestionnaire' : 'membre'
   const period = getPeriod(today, membership.data.household.reference_day)
 
   return (
-    <main className="mx-auto min-h-svh max-w-md px-5 pt-12">
-      <p className="text-sm font-medium text-muted">
-        {formatShortDay(period.start)} – {formatShortDay(period.end)} · {period.daysLeft}{' '}
-        {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
-      </p>
-      <h1 className="font-title text-3xl font-bold tracking-tight">
-        {membership.data.household.name}
-      </h1>
-      <SavingsCard
-        householdId={membership.data.household_id}
-        periodStart={period.start}
-        periodEnd={period.end}
-      />
-      <ExpenseForm householdId={membership.data.household_id} isManager={isManager} />
-      <EnvelopesCard
-        householdId={membership.data.household_id}
-        periodStart={period.start}
-        periodEnd={period.end}
-        isManager={isManager}
-      />
-      <ExpenseList
-        householdId={membership.data.household_id}
-        userId={session.user.id}
-        isManager={isManager}
-      />
-      <SalaryCard
-        householdId={membership.data.household_id}
-        userId={session.user.id}
-        periodStart={period.start}
-        previousPeriodStart={period.previousStart}
-      />
-      <FixedChargesCard
-        householdId={membership.data.household_id}
-        isManager={isManager}
-      />
-      {isManager && <InviteCard />}
+    <>
+      <main className="mx-auto min-h-svh max-w-md px-5 pt-12 pb-32">
+        <p className="text-sm font-medium text-muted">
+          {formatShortDay(period.start)} – {formatShortDay(period.end)} ·{' '}
+          {period.daysLeft} {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
+        </p>
+        <h1 className="font-title text-3xl font-bold tracking-tight">
+          {membership.data.household.name}
+        </h1>
 
-      <p className="mt-6 text-sm text-muted">
-        Connecté : {session.user.email} · {roleLabel}
-      </p>
-      <LogoutButton />
-    </main>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <>
+                <SavingsCard
+                  householdId={householdId}
+                  periodStart={period.start}
+                  periodEnd={period.end}
+                />
+                <ExpenseList
+                  householdId={householdId}
+                  userId={session.user.id}
+                  isManager={isManager}
+                />
+              </>
+            }
+          />
+          <Route
+            path="/ajouter"
+            element={<ExpenseForm householdId={householdId} isManager={isManager} />}
+          />
+          <Route
+            path="/enveloppes"
+            element={
+              <EnvelopesCard
+                householdId={householdId}
+                periodStart={period.start}
+                periodEnd={period.end}
+                isManager={isManager}
+              />
+            }
+          />
+          <Route
+            path="/epargne"
+            element={
+              <p className="mt-6 text-muted">L'épargne du foyer arrive bientôt.</p>
+            }
+          />
+          <Route
+            path="/foyer"
+            element={
+              <>
+                <SalaryCard
+                  householdId={householdId}
+                  userId={session.user.id}
+                  periodStart={period.start}
+                  previousPeriodStart={period.previousStart}
+                />
+                <FixedChargesCard householdId={householdId} isManager={isManager} />
+                {isManager && <InviteCard />}
+
+                <p className="mt-6 text-sm text-muted">
+                  Connecté : {session.user.email} · {roleLabel}
+                </p>
+                <LogoutButton />
+              </>
+            }
+          />
+          {/* Une adresse inconnue ramène à l'accueil */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+
+      <BottomNav />
+    </>
   )
 }
 

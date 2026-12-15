@@ -7,11 +7,11 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 24 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 25 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
 Les 8 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
-**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : la navigation avec la barre du bas,
-ou la copie des charges fixes dans chaque période).
+**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : « Confirme ton salaire » sur l'accueil,
+la copie des charges fixes dans chaque période, ou le compte épargne).
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -37,9 +37,11 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 22 | Vrai montant économisable : `computeSavings` testé, carte recalculée après chaque saisie |
 | 23 | « Confirme ton salaire » : propose le salaire de la période précédente |
 | 24 | Enveloppes : jauges (orange à 75 %, rouge au-delà de 100 %), budgets fixés par le gestionnaire |
+| 25 | Barre du bas et un écran par onglet (React Router), `rewrites` Vercel |
 
 ## Provisoire
 
+- L'écran Épargne affiche « arrive bientôt » : le compte épargne (versements, retraits) n'existe pas encore.
 - Les charges fixes comptent avec leur montant actuel dans chaque période, même passée :
   elles ne sont pas encore copiées dans les dépenses de chaque période (voir « À faire plus tard »).
 
@@ -48,14 +50,15 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Charges fixes, suite : ajouter l'enveloppe et « active », puis copier chaque charge dans les dépenses
   de la nouvelle période, pour qu'un changement de modèle ne modifie pas les périodes passées.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
-- Remonter l'invitation « Confirme ton salaire » en haut de l'accueil : la carte des salaires est en bas de page.
+- Afficher l'invitation « Confirme ton salaire » sur l'accueil : elle est aujourd'hui sur l'écran Foyer.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Modifier une dépense, choisir sa date.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Enveloppes, suite : retirer un budget, créer, renommer et supprimer une enveloppe ; vrai écran avec la navigation.
-- Historique par jour avec filtres, barre du bas Accueil / Enveloppes / Épargne / Foyer.
-- Mot de passe oublié, React Router, types Supabase générés, temps réel, PWA.
+- Compte épargne : versements, retraits, historique (écran Épargne de la maquette).
+- Historique des dépenses par jour avec filtres.
+- Mot de passe oublié, types Supabase générés, temps réel, PWA.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
 ## Décisions prises
