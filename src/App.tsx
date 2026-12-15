@@ -8,6 +8,7 @@ import { LoginScreen } from './components/LoginScreen'
 import { SavingsCard } from './components/SavingsCard'
 import { JoinHouseholdScreen } from './components/JoinHouseholdScreen'
 import { SalaryCard } from './components/SalaryCard'
+import { SalaryReminder } from './components/SalaryReminder'
 import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
@@ -80,6 +81,11 @@ function AuthenticatedApp({ session }: { session: Session }) {
             path="/"
             element={
               <>
+                <SalaryReminder
+                  userId={session.user.id}
+                  periodStart={period.start}
+                  previousPeriodStart={period.previousStart}
+                />
                 <SavingsCard
                   householdId={householdId}
                   periodStart={period.start}

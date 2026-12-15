@@ -7,11 +7,11 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 25 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 26 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
 Les 8 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
-**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : « Confirme ton salaire » sur l'accueil,
-la copie des charges fixes dans chaque période, ou le compte épargne).
+**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : la copie des charges fixes
+dans chaque période, ou le compte épargne).
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -38,6 +38,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 23 | « Confirme ton salaire » : propose le salaire de la période précédente |
 | 24 | Enveloppes : jauges (orange à 75 %, rouge au-delà de 100 %), budgets fixés par le gestionnaire |
 | 25 | Barre du bas et un écran par onglet (React Router), `rewrites` Vercel |
+| 26 | Rappel « Confirme ton salaire » sur l'accueil |
 
 ## Provisoire
 
@@ -50,7 +51,6 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Charges fixes, suite : ajouter l'enveloppe et « active », puis copier chaque charge dans les dépenses
   de la nouvelle période, pour qu'un changement de modèle ne modifie pas les périodes passées.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
-- Afficher l'invitation « Confirme ton salaire » sur l'accueil : elle est aujourd'hui sur l'écran Foyer.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Modifier une dépense, choisir sa date.

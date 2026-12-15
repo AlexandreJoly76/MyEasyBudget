@@ -78,6 +78,7 @@ export function SalaryCard({
     setAmount('')
     await salaries.refetch()
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    await queryClient.invalidateQueries({ queryKey: ['salary-reminder'] })
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
