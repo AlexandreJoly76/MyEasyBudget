@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 32 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 33 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
@@ -44,6 +44,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 30 | Gérer les enveloppes : créer, renommer, supprimer, budget facultatif (gestionnaire) |
 | 31 | Fenêtre de confirmation `ConfirmDialog` à la place de `window.confirm` |
 | 32 | Historique des dépenses : par jour, filtres période / enveloppe / personne, ligne partagée `ExpenseRow` |
+| 33 | Mot de passe oublié : lien par mail, écran « Nouveau mot de passe » (`PASSWORD_RECOVERY`) |
 
 ## Provisoire
 
@@ -64,7 +65,11 @@ Rien de provisoire pour l'instant.
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
 - Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
-- Mot de passe oublié, types Supabase générés, temps réel, PWA.
+- Mots de passe, suite : bouton « Changer mon mot de passe » dans Foyer (recharger la page pendant
+  « Nouveau mot de passe » ramène à l'accueil sans changement).
+- Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
+  par heure, et seulement aux membres de l'équipe Supabase.
+- Types Supabase générés, temps réel, PWA.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
 ## Décisions prises

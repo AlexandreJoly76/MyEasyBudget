@@ -6,6 +6,7 @@ import { getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
 import { useMembership } from './hooks/useMembership'
 import { LoginScreen } from './components/LoginScreen'
+import { NewPasswordScreen } from './components/NewPasswordScreen'
 import { SavingsCard } from './components/SavingsCard'
 import { JoinHouseholdScreen } from './components/JoinHouseholdScreen'
 import { SalaryCard } from './components/SalaryCard'
@@ -24,10 +25,16 @@ import { BottomNav } from './components/BottomNav'
 function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(true)
+  const [isRecoveringPassword, setIsRecoveringPassword] = useState(false)
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, newSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, newSession) => {
       setSession(newSession)
+      // Le lien « mot de passe oublié » connecte la personne :
+      // elle doit d'abord choisir un nouveau mot de passe
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsRecoveringPassword(true)
+      }
       setLoading(false)
     })
     return () => data.subscription.unsubscribe()
@@ -35,6 +42,9 @@ function App() {
 
   if (loading) return null
   if (!session) return <LoginScreen />
+  if (isRecoveringPassword) {
+    return <NewPasswordScreen onDone={() => setIsRecoveringPassword(false)} />
+  }
   return <AuthenticatedApp session={session} />
 }
 

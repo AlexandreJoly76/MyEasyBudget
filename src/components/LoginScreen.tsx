@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { supabase } from '../lib/supabase'
+import { ForgotPasswordForm } from './ForgotPasswordForm'
 
 type Mode = 'signIn' | 'signUp'
 
@@ -16,6 +17,7 @@ export function LoginScreen() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
+  const [isForgotPassword, setIsForgotPassword] = useState(false)
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -76,72 +78,91 @@ export function LoginScreen() {
       </h1>
       <p className="text-muted">Le budget de la maison, partagé en temps réel.</p>
 
-      <div className="mt-7 flex gap-1 rounded-2xl bg-line p-1">
-        <button
-          type="button"
-          aria-pressed={mode === 'signIn'}
-          onClick={() => setMode('signIn')}
-          className={tabClass(mode === 'signIn')}
-        >
-          Se connecter
-        </button>
-        <button
-          type="button"
-          aria-pressed={mode === 'signUp'}
-          onClick={() => setMode('signUp')}
-          className={tabClass(mode === 'signUp')}
-        >
-          Créer un compte
-        </button>
-      </div>
+      {isForgotPassword ? (
+        <ForgotPasswordForm
+          initialEmail={email}
+          onBack={() => setIsForgotPassword(false)}
+        />
+      ) : (
+        <>
+          <div className="mt-7 flex gap-1 rounded-2xl bg-line p-1">
+            <button
+              type="button"
+              aria-pressed={mode === 'signIn'}
+              onClick={() => setMode('signIn')}
+              className={tabClass(mode === 'signIn')}
+            >
+              Se connecter
+            </button>
+            <button
+              type="button"
+              aria-pressed={mode === 'signUp'}
+              onClick={() => setMode('signUp')}
+              className={tabClass(mode === 'signUp')}
+            >
+              Créer un compte
+            </button>
+          </div>
 
-      <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3.5">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">Email</span>
-          <input
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="prenom@exemple.fr"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
-          />
-        </label>
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3.5">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold">Email</span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="prenom@exemple.fr"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+              />
+            </label>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">Mot de passe</span>
-          <input
-            type="password"
-            required
-            minLength={8}
-            autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
-            placeholder="8 caractères minimum"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
-          />
-        </label>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-semibold">Mot de passe</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete={mode === 'signIn' ? 'current-password' : 'new-password'}
+                placeholder="8 caractères minimum"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+              />
+            </label>
 
-        {error && (
-          <p role="alert" className="text-sm font-medium text-danger">
-            {error}
-          </p>
-        )}
-        {info && (
-          <p role="status" className="text-sm font-medium text-brand">
-            {info}
-          </p>
-        )}
+            {mode === 'signIn' && (
+              <button
+                type="button"
+                onClick={() => setIsForgotPassword(true)}
+                className="self-start py-1 text-sm font-bold text-brand"
+              >
+                Mot de passe oublié ?
+              </button>
+            )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="mt-2 h-15 rounded-[20px] bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
-        >
-          {submitLabel}
-        </button>
-      </form>
+            {error && (
+              <p role="alert" className="text-sm font-medium text-danger">
+                {error}
+              </p>
+            )}
+            {info && (
+              <p role="status" className="text-sm font-medium text-brand">
+                {info}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-2 h-15 rounded-[20px] bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
+            >
+              {submitLabel}
+            </button>
+          </form>
+        </>
+      )}
 
       <p className="mt-auto flex items-center gap-2 pt-6 text-[13px] text-muted">
         <svg
