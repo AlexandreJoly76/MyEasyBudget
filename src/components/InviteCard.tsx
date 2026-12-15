@@ -20,8 +20,13 @@ export function InviteCard() {
   }
 
   async function handleCopy() {
-    await navigator.clipboard.writeText(code)
-    setCopied(true)
+    setError('')
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+    } catch {
+      setError('Impossible de copier : recopie le code à la main.')
+    }
   }
 
   return (

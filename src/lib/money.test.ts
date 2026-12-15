@@ -24,6 +24,7 @@ describe('formatEuros', () => {
     expect(formatEuros(174000)).toBe(`1${NNBSP}740 €`)
   })
 })
+
 describe('eurosToCents', () => {
   it('accepte la virgule et le point', () => {
     expect(eurosToCents('24,50')).toBe(2450)

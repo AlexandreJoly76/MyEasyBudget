@@ -44,11 +44,12 @@ export function LoginScreen() {
     }
   }
 
-  const submitLabel = loading
-    ? 'Patiente…'
-    : mode === 'signIn'
-      ? 'Se connecter'
-      : 'Créer mon compte'
+  let submitLabel = 'Créer mon compte'
+  if (loading) {
+    submitLabel = 'Patiente…'
+  } else if (mode === 'signIn') {
+    submitLabel = 'Se connecter'
+  }
 
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-22 pb-7">

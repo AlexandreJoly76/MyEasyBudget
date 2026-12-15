@@ -11,6 +11,12 @@ Les étapes 1 à 21 sont terminées, commitées, poussées et déployées sur ht
 Les 7 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
 **Prochaine étape : 22, le vrai calcul dans `SavingsCard`.**
+Pour cette étape :
+- mettre le calcul du reste dans une fonction de `src/lib/`, avec des tests ;
+- remplacer `text-white` et `bg-white/20` de `SavingsCard` par des classes du thème.
+
+Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
+corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
 
 ## Étapes terminées
 
@@ -47,6 +53,7 @@ Les 7 migrations sont appliquées sur Supabase. Rien n'est en cours.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Modifier une dépense, choisir sa date.
+- Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Écran Enveloppes avec budgets et jauge (orange à 75 %, rouge au-delà de 100 %).
 - Historique par jour avec filtres, barre du bas Accueil / Enveloppes / Épargne / Foyer.
 - Mot de passe oublié, React Router, types Supabase générés, temps réel, PWA.

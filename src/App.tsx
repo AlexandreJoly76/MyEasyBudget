@@ -56,7 +56,8 @@ function AuthenticatedApp({ session }: { session: Session }) {
     )
   }
 
-  const roleLabel = membership.data.role === 'manager' ? 'gestionnaire' : 'membre'
+  const isManager = membership.data.role === 'manager'
+  const roleLabel = isManager ? 'gestionnaire' : 'membre'
   const period = getPeriod(today, membership.data.household.reference_day)
 
   return (
@@ -73,7 +74,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
       <ExpenseList
         householdId={membership.data.household_id}
         userId={session.user.id}
-        isManager={membership.data.role === 'manager'}
+        isManager={isManager}
       />
       <SalaryCard
         householdId={membership.data.household_id}
@@ -82,9 +83,9 @@ function AuthenticatedApp({ session }: { session: Session }) {
       />
       <FixedChargesCard
         householdId={membership.data.household_id}
-        isManager={membership.data.role === 'manager'}
+        isManager={isManager}
       />
-      {membership.data.role === 'manager' && <InviteCard />}
+      {isManager && <InviteCard />}
 
       <p className="mt-6 text-sm text-muted">
         Connecté : {session.user.email} · {roleLabel}
