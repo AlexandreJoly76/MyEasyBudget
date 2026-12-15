@@ -7,8 +7,10 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 33 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 34 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
+
+À vérifier : l'installation de la PWA sur un vrai téléphone (Android et iPhone), sur la version en ligne.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
 
@@ -45,6 +47,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 31 | Fenêtre de confirmation `ConfirmDialog` à la place de `window.confirm` |
 | 32 | Historique des dépenses : par jour, filtres période / enveloppe / personne, ligne partagée `ExpenseRow` |
 | 33 | Mot de passe oublié : lien par mail, écran « Nouveau mot de passe » (`PASSWORD_RECOVERY`) |
+| 34 | PWA : manifeste, icônes « MEB » (192, 512 any + maskable, Apple 180), sans service worker |
 
 ## Provisoire
 
@@ -69,7 +72,7 @@ Rien de provisoire pour l'instant.
   « Nouveau mot de passe » ramène à l'accueil sans changement).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
   par heure, et seulement aux membres de l'équipe Supabase.
-- Types Supabase générés, temps réel, PWA.
+- Types Supabase générés, temps réel.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
 ## Décisions prises
@@ -81,6 +84,11 @@ Rien de provisoire pour l'instant.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
 - Les chiffres d'une période sont figés à sa clôture (table `period_closures`), au lieu de copier les charges fixes dans chaque période.
 - Le solde de l'épargne n'est pas stocké : il se calcule (versements des clôtures − retraits).
+- Icône de l'appli « MEB » : Inter Black blanc, E menthe `#8ce8cd`, pousse pleine menthe au-dessus du E,
+  dégradé `#16927a` → `#073f35`, lettres dans les 300 px centraux (zone sûre maskable). Dessinée sur un
+  canvas (pas de SVG source : le texte dépend de la police). Le favicon reste la pousse seule.
+- PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
+  de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.
 - Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
