@@ -84,6 +84,7 @@ export function PeriodClosure({
     setIsEditing(false)
     await closure.refetch()
     await queryClient.invalidateQueries({ queryKey: ['closed-periods'] })
+    await queryClient.invalidateQueries({ queryKey: ['savings-account'] })
   }
 
   if (closure.isPending) return null

@@ -7,11 +7,10 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 27 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 9 migrations sont appliquées sur Supabase.
+Les étapes 1 à 28 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 10 migrations sont appliquées sur Supabase.
 
-**Prochaine étape (28) : le compte épargne.** Écran Épargne avec le total (somme des `saved_cents`
-des clôtures), l'historique, et peut-être les versements et retraits.
+Prochaine étape : à choisir dans « À faire plus tard ».
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -40,15 +39,17 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 25 | Barre du bas et un écran par onglet (React Router), `rewrites` Vercel |
 | 26 | Rappel « Confirme ton salaire » sur l'accueil |
 | 27 | Clôture des périodes : bilan figé, épargne versée, périodes oubliées clôturables, chiffres corrigeables par le gestionnaire |
+| 28 | Compte épargne : solde calculé, historique des clôtures et des retraits, retraits par le gestionnaire |
 
 ## Provisoire
 
-- L'écran Épargne ne contient qu'un lien « Fins de période » vers `/cloture` : les clôtures enregistrent
-  l'épargne versée, mais le total et l'historique de l'épargne ne s'affichent pas encore.
+Rien de provisoire pour l'instant.
 
 ## À faire plus tard
 
 - Charges fixes, suite : enveloppe, mise en pause (maquette).
+- Épargne, limites : « pas plus que le solde » n'est vérifié que par l'écran ; le solde peut devenir négatif
+  si une clôture est corrigée à la baisse après un retrait ; un retrait se supprime mais ne se modifie pas.
 - Clôture, limite : pas d'historique des montants des charges fixes ; une période clôturée en retard
   propose les montants actuels, que le gestionnaire corrige à la main si besoin.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
@@ -70,6 +71,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Enveloppes et budgets : tout le foyer les voit, seul le gestionnaire les gère ; chaque membre ajoute ses dépenses.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
 - Les chiffres d'une période sont figés à sa clôture (table `period_closures`), au lieu de copier les charges fixes dans chaque période.
+- Le solde de l'épargne n'est pas stocké : il se calcule (versements des clôtures − retraits).
 - Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
 ## Questions ouvertes

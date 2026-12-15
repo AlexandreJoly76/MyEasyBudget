@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Link, Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import { supabase } from './lib/supabase'
 import { getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
@@ -17,6 +17,7 @@ import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
 import { EnvelopesCard } from './components/EnvelopesCard'
+import { SavingsAccount } from './components/SavingsAccount'
 import { BottomNav } from './components/BottomNav'
 
 function App() {
@@ -128,22 +129,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           />
           <Route
             path="/epargne"
-            element={
-              <>
-                <Link
-                  to="/cloture"
-                  className="mt-6 flex min-h-14 flex-col justify-center rounded-2xl border border-line bg-surface px-4 py-3"
-                >
-                  <span className="font-bold">Clôturer ou modifier une période ›</span>
-                  <span className="text-sm text-muted">
-                    Change les chiffres ou le montant épargné d'une période terminée
-                  </span>
-                </Link>
-                <p className="mt-6 text-muted">
-                  L'historique de l'épargne arrive bientôt.
-                </p>
-              </>
-            }
+            element={<SavingsAccount householdId={householdId} isManager={isManager} />}
           />
           <Route
             path="/foyer"
