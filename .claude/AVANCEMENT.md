@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 29 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 30 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
@@ -41,6 +41,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 27 | Clôture des périodes : bilan figé, épargne versée, périodes oubliées clôturables, chiffres corrigeables par le gestionnaire |
 | 28 | Compte épargne : solde calculé, historique des clôtures et des retraits, retraits par le gestionnaire |
 | 29 | Modifier une dépense (auteur ou gestionnaire) et choisir sa date à l'ajout |
+| 30 | Gérer les enveloppes : créer, renommer, supprimer, budget facultatif (gestionnaire) |
 
 ## Provisoire
 
@@ -58,7 +59,7 @@ Rien de provisoire pour l'instant.
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Dépenses, limite : modifier une dépense d'une période clôturée ne change pas sa clôture.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
-- Enveloppes, suite : retirer un budget, créer, renommer et supprimer une enveloppe ; vrai écran avec la navigation.
+- Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
 - Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique des dépenses par jour avec filtres.
 - Mot de passe oublié, types Supabase générés, temps réel, PWA.

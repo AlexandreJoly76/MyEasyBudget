@@ -1,8 +1,10 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { eurosToCents, formatEuros } from '../lib/money'
+import { formatEuros } from '../lib/money'
 import { getEnvelopeStatus } from '../lib/envelope'
+import { EnvelopeEditForm } from './EnvelopeEditForm'
+import { NewEnvelopeForm } from './NewEnvelopeForm'
 
 type Envelope = {
   id: string
@@ -25,10 +27,8 @@ export function EnvelopesCard({
   isManager,
 }: EnvelopesCardProps) {
   const queryClient = useQueryClient()
-  const [categoryId, setCategoryId] = useState('')
-  const [budget, setBudget] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
+  // L'enveloppe en cours de modification ; null si aucune
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const envelopes = useQuery({
     queryKey: ['envelopes', householdId, periodStart],
@@ -67,25 +67,13 @@ export function EnvelopesCard({
     },
   })
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setLoading(true)
-    setError('')
-
-    const { error } = await supabase
-      .from('categories')
-      .update({ budget_cents: eurosToCents(budget) })
-      .eq('id', categoryId)
-
-    setLoading(false)
-
-    if (error) {
-      setError(error.message)
-      return
-    }
-    setBudget('')
+  // Après une création, une modification ou une suppression
+  async function handleEnvelopesChanged() {
+    setEditingId(null)
     await envelopes.refetch()
-    // Le minimum économisable dépend des budgets
+    // Les enveloppes servent aussi au formulaire de dépense, à la liste et au minimum économisable
+    await queryClient.invalidateQueries({ queryKey: ['categories'] })
+    await queryClient.invalidateQueries({ queryKey: ['expenses'] })
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
   }
 
@@ -99,84 +87,65 @@ export function EnvelopesCard({
     )
   }
 
-  // Sans enveloppe, ExpenseForm propose déjà de les créer
-  if (envelopes.data.length === 0) return null
-
-  const canSubmit = categoryId !== '' && eurosToCents(budget) > 0 && !loading
+  // Un membre n'a rien à voir tant que le gestionnaire n'a pas créé d'enveloppe
+  if (envelopes.data.length === 0 && !isManager) return null
 
   return (
     <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
       <h2 className="font-semibold">Enveloppes</h2>
 
-      <ul className="mt-3 flex flex-col gap-4">
-        {envelopes.data.map((envelope) => (
-          <li key={envelope.id}>
-            <div className="flex justify-between gap-3">
-              <span className="font-medium">{envelope.name}</span>
-              <span className="text-sm text-muted">
-                {formatEuros(envelope.spentCents)}
-                {envelope.budgetCents !== null &&
-                  ` / ${formatEuros(envelope.budgetCents)}`}
-              </span>
-            </div>
-            {envelope.budgetCents === null ? (
-              <p className="text-sm text-muted">Pas de budget</p>
-            ) : (
-              <Gauge
-                spentCents={envelope.spentCents}
-                budgetCents={envelope.budgetCents}
-              />
-            )}
-          </li>
-        ))}
-      </ul>
-
-      {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-danger">
-          {error}
-        </p>
+      {envelopes.data.length === 0 && (
+        <p className="mt-3 text-sm text-muted">Aucune enveloppe pour l'instant.</p>
       )}
 
+      <ul className="mt-3 flex flex-col gap-4">
+        {envelopes.data.map((envelope) => {
+          if (envelope.id === editingId) {
+            return (
+              <li key={envelope.id}>
+                <EnvelopeEditForm
+                  envelope={envelope}
+                  onChanged={handleEnvelopesChanged}
+                  onCancel={() => setEditingId(null)}
+                />
+              </li>
+            )
+          }
+
+          return (
+            <li key={envelope.id}>
+              <div className="flex justify-between gap-3">
+                <span className="font-medium">{envelope.name}</span>
+                <span className="text-sm text-muted">
+                  {formatEuros(envelope.spentCents)}
+                  {envelope.budgetCents !== null &&
+                    ` / ${formatEuros(envelope.budgetCents)}`}
+                </span>
+              </div>
+              {envelope.budgetCents === null ? (
+                <p className="text-sm text-muted">Pas de budget</p>
+              ) : (
+                <Gauge
+                  spentCents={envelope.spentCents}
+                  budgetCents={envelope.budgetCents}
+                />
+              )}
+              {isManager && (
+                <button
+                  type="button"
+                  onClick={() => setEditingId(envelope.id)}
+                  className="py-2 text-sm font-semibold text-brand"
+                >
+                  Modifier
+                </button>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+
       {isManager && (
-        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Enveloppe</span>
-            <select
-              required
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
-            >
-              <option value="">Choisis une enveloppe</option>
-              {envelopes.data.map((envelope) => (
-                <option key={envelope.id} value={envelope.id}>
-                  {envelope.name}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Budget par période</span>
-            <input
-              type="text"
-              inputMode="decimal"
-              required
-              placeholder="400"
-              value={budget}
-              onChange={(e) => setBudget(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
-            />
-          </label>
-
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
-          >
-            {loading ? 'Patiente…' : 'Enregistrer le budget'}
-          </button>
-        </form>
+        <NewEnvelopeForm householdId={householdId} onCreated={handleEnvelopesChanged} />
       )}
     </section>
   )
