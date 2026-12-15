@@ -16,6 +16,7 @@ import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
+import { ExpenseHistory } from './components/ExpenseHistory'
 import { EnvelopesCard } from './components/EnvelopesCard'
 import { SavingsAccount } from './components/SavingsAccount'
 import { BottomNav } from './components/BottomNav'
@@ -110,6 +111,17 @@ function AuthenticatedApp({ session }: { session: Session }) {
                   isManager={isManager}
                 />
               </>
+            }
+          />
+          <Route
+            path="/historique"
+            element={
+              <ExpenseHistory
+                householdId={householdId}
+                userId={session.user.id}
+                isManager={isManager}
+                periods={[{ start: period.start, end: period.end }, ...pastPeriods]}
+              />
             }
           />
           <Route

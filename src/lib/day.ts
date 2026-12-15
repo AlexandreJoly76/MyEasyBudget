@@ -20,3 +20,13 @@ export function toLocalIsoDay(date: Date): string {
   const day = String(date.getDate()).padStart(2, '0')
   return `${year}-${month}-${day}`
 }
+
+/** Formate un jour avec le jour de la semaine : "2026-12-14" → "lun. 14 déc." */
+export function formatDayWithWeekday(day: string): string {
+  return new Date(day).toLocaleDateString('fr-FR', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  })
+}

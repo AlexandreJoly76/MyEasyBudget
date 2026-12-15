@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 31 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 32 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
@@ -43,6 +43,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 29 | Modifier une dépense (auteur ou gestionnaire) et choisir sa date à l'ajout |
 | 30 | Gérer les enveloppes : créer, renommer, supprimer, budget facultatif (gestionnaire) |
 | 31 | Fenêtre de confirmation `ConfirmDialog` à la place de `window.confirm` |
+| 32 | Historique des dépenses : par jour, filtres période / enveloppe / personne, ligne partagée `ExpenseRow` |
 
 ## Provisoire
 
@@ -62,7 +63,7 @@ Rien de provisoire pour l'instant.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
 - Épargne, suite : versements libres hors clôture (prime, cadeau…).
-- Historique des dépenses par jour avec filtres.
+- Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
 - Mot de passe oublié, types Supabase générés, temps réel, PWA.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
