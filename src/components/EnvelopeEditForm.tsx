@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { centsToEurosText } from '../lib/money'
 import { budgetTextToCents, describeEnvelopeError } from '../lib/envelope'
+import { ConfirmDialog } from './ConfirmDialog'
 
 type EnvelopeEditFormProps = {
   envelope: { id: string; name: string; budgetCents: number | null }
@@ -22,6 +23,7 @@ export function EnvelopeEditForm({
   )
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
 
   const budgetCents = budgetTextToCents(budget)
   const budgetIsValid = budgetCents === null || budgetCents > 0
@@ -47,8 +49,7 @@ export function EnvelopeEditForm({
   }
 
   async function deleteEnvelope() {
-    if (!window.confirm(`Supprimer l'enveloppe « ${envelope.name} » ?`)) return
-
+    setIsConfirmingDelete(false)
     setError('')
     const { error } = await supabase.from('categories').delete().eq('id', envelope.id)
 
@@ -110,11 +111,21 @@ export function EnvelopeEditForm({
 
       <button
         type="button"
-        onClick={deleteEnvelope}
+        onClick={() => setIsConfirmingDelete(true)}
         className="py-2 text-sm font-semibold text-danger"
       >
         Supprimer l'enveloppe
       </button>
+
+      {isConfirmingDelete && (
+        <ConfirmDialog
+          title="Supprimer cette enveloppe ?"
+          message={`« ${envelope.name} » disparaîtra de la liste et du formulaire de dépense.`}
+          confirmLabel="Supprimer"
+          onConfirm={deleteEnvelope}
+          onCancel={() => setIsConfirmingDelete(false)}
+        />
+      )}
     </form>
   )
 }

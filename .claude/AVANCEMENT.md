@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 30 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 31 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
@@ -42,6 +42,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 28 | Compte épargne : solde calculé, historique des clôtures et des retraits, retraits par le gestionnaire |
 | 29 | Modifier une dépense (auteur ou gestionnaire) et choisir sa date à l'ajout |
 | 30 | Gérer les enveloppes : créer, renommer, supprimer, budget facultatif (gestionnaire) |
+| 31 | Fenêtre de confirmation `ConfirmDialog` à la place de `window.confirm` |
 
 ## Provisoire
 
@@ -74,6 +75,7 @@ Rien de provisoire pour l'instant.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
 - Les chiffres d'une période sont figés à sa clôture (table `period_closures`), au lieu de copier les charges fixes dans chaque période.
 - Le solde de l'épargne n'est pas stocké : il se calcule (versements des clôtures − retraits).
+- Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.
 - Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
 ## Questions ouvertes

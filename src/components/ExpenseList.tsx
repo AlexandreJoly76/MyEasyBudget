@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
 import { ExpenseEditForm } from './ExpenseEditForm'
+import { ConfirmDialog } from './ConfirmDialog'
 
 type Expense = {
   id: string
@@ -26,6 +27,8 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
   const [error, setError] = useState('')
   // La dépense en cours de modification ; null si aucune
   const [editingId, setEditingId] = useState<string | null>(null)
+  // La dépense dont on demande la confirmation de suppression ; null si aucune
+  const [expenseToDelete, setExpenseToDelete] = useState<Expense | null>(null)
 
   const expenses = useQuery({
     queryKey: ['expenses', householdId],
@@ -46,9 +49,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
   })
 
   async function deleteExpense(expense: Expense) {
-    const amount = formatEuros(expense.amount_cents)
-    if (!window.confirm(`Supprimer la dépense de ${amount} ?`)) return
-
+    setExpenseToDelete(null)
     setError('')
     const { error } = await supabase.from('expenses').delete().eq('id', expense.id)
 
@@ -136,7 +137,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteExpense(expense)}
+                      onClick={() => setExpenseToDelete(expense)}
                       className="py-2 text-sm font-semibold text-danger"
                     >
                       Supprimer
@@ -148,6 +149,16 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
           )
         })}
       </ul>
+
+      {expenseToDelete && (
+        <ConfirmDialog
+          title="Supprimer cette dépense ?"
+          message={`${expenseToDelete.category.name} · ${formatEuros(expenseToDelete.amount_cents)}`}
+          confirmLabel="Supprimer"
+          onConfirm={() => deleteExpense(expenseToDelete)}
+          onCancel={() => setExpenseToDelete(null)}
+        />
+      )}
     </section>
   )
 }

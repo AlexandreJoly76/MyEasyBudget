@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { eurosToCents, formatAmount, formatEuros } from '../lib/money'
 import { sumCents } from '../lib/savings'
 import { formatShortDay } from '../lib/day'
+import { ConfirmDialog } from './ConfirmDialog'
 import {
   buildSavingsHistory,
   type ClosureSaving,
@@ -22,6 +23,8 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
   const [amount, setAmount] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // Le retrait dont on demande la confirmation de suppression ; null si aucun
+  const [withdrawalToDelete, setWithdrawalToDelete] = useState<Withdrawal | null>(null)
 
   const savings = useQuery({
     queryKey: ['savings-account', householdId],
@@ -68,8 +71,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
   }
 
   async function deleteWithdrawal(withdrawal: Withdrawal) {
-    if (!window.confirm(`Supprimer le retrait « ${withdrawal.label} » ?`)) return
-
+    setWithdrawalToDelete(null)
     setError('')
     const { error } = await supabase
       .from('savings_withdrawals')
@@ -159,7 +161,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
                   {isManager && withdrawal && (
                     <button
                       type="button"
-                      onClick={() => deleteWithdrawal(withdrawal)}
+                      onClick={() => setWithdrawalToDelete(withdrawal)}
                       className="py-2 text-sm font-semibold text-danger"
                     >
                       Supprimer
@@ -223,6 +225,16 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
             </button>
           </form>
         </section>
+      )}
+
+      {withdrawalToDelete && (
+        <ConfirmDialog
+          title="Supprimer ce retrait ?"
+          message={`${withdrawalToDelete.label} · ${formatEuros(withdrawalToDelete.amount_cents)}. Le montant reviendra dans l'épargne.`}
+          confirmLabel="Supprimer"
+          onConfirm={() => deleteWithdrawal(withdrawalToDelete)}
+          onCancel={() => setWithdrawalToDelete(null)}
+        />
       )}
     </>
   )

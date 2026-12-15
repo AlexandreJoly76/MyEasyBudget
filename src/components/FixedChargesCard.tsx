@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
+import { ConfirmDialog } from './ConfirmDialog'
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
 
@@ -24,6 +25,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const [debitDay, setDebitDay] = useState(1)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // La charge dont on demande la confirmation de suppression ; null si aucune
+  const [chargeToDelete, setChargeToDelete] = useState<FixedCharge | null>(null)
 
   const fixedCharges = useQuery({
     queryKey: ['fixed_charges', householdId],
@@ -64,8 +67,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   }
 
   async function deleteFixedCharge(fixedCharge: FixedCharge) {
-    if (!window.confirm(`Supprimer la charge « ${fixedCharge.name} » ?`)) return
-
+    setChargeToDelete(null)
     setError('')
     const { error } = await supabase
       .from('fixed_charges')
@@ -121,7 +123,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
               {isManager && (
                 <button
                   type="button"
-                  onClick={() => deleteFixedCharge(fixedCharge)}
+                  onClick={() => setChargeToDelete(fixedCharge)}
                   className="py-2 text-sm font-semibold text-danger"
                 >
                   Supprimer
@@ -189,6 +191,16 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
             {loading ? 'Patiente…' : 'Ajouter la charge'}
           </button>
         </form>
+      )}
+
+      {chargeToDelete && (
+        <ConfirmDialog
+          title="Supprimer cette charge ?"
+          message={`${chargeToDelete.name} · ${formatEuros(chargeToDelete.amount_cents)}`}
+          confirmLabel="Supprimer"
+          onConfirm={() => deleteFixedCharge(chargeToDelete)}
+          onCancel={() => setChargeToDelete(null)}
+        />
       )}
     </section>
   )
