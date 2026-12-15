@@ -10,7 +10,7 @@ Dernière mise à jour : 2026-12-15
 Les étapes 1 à 34 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 11 migrations sont appliquées sur Supabase.
 
-À vérifier : l'installation de la PWA sur un vrai téléphone (Android et iPhone), sur la version en ligne.
+L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 Prochaine étape : à choisir dans « À faire plus tard ».
 
