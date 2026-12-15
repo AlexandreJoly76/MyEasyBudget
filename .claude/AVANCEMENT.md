@@ -7,10 +7,11 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 23 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
-Les 7 migrations sont appliquées sur Supabase. Rien n'est en cours.
+Les étapes 1 à 24 sont terminées, commitées, poussées et déployées sur https://my-easy-budget.vercel.app.
+Les 8 migrations sont appliquées sur Supabase. Rien n'est en cours.
 
-**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : l'écran Enveloppes avec les budgets).
+**Prochaine étape : à choisir** dans « À faire plus tard » (par exemple : la navigation avec la barre du bas,
+ou la copie des charges fixes dans chaque période).
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
@@ -35,6 +36,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 21 | Charges fixes : le gestionnaire les gère, tout le foyer les voit |
 | 22 | Vrai montant économisable : `computeSavings` testé, carte recalculée après chaque saisie |
 | 23 | « Confirme ton salaire » : propose le salaire de la période précédente |
+| 24 | Enveloppes : jauges (orange à 75 %, rouge au-delà de 100 %), budgets fixés par le gestionnaire |
 
 ## Provisoire
 
@@ -51,7 +53,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
 - Modifier une dépense, choisir sa date.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
-- Écran Enveloppes avec budgets et jauge (orange à 75 %, rouge au-delà de 100 %).
+- Enveloppes, suite : retirer un budget, créer, renommer et supprimer une enveloppe ; vrai écran avec la navigation.
 - Historique par jour avec filtres, barre du bas Accueil / Enveloppes / Épargne / Foyer.
 - Mot de passe oublié, React Router, types Supabase générés, temps réel, PWA.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
@@ -61,8 +63,9 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 - Tous les salaires sont visibles par tout le foyer ; chacun ne modifie que le sien.
 - Une dépense se supprime par son auteur ou par le gestionnaire.
 - Charges fixes : tout le foyer les voit, seul le gestionnaire les ajoute, modifie et supprime.
+- Enveloppes et budgets : tout le foyer les voit, seul le gestionnaire les gère ; chaque membre ajoute ses dépenses.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
 
 ## Questions ouvertes
 
-- Droits des membres sur les enveloppes : aujourd'hui tout membre peut les gérer, à confirmer.
+- Aucune pour l'instant.

@@ -11,6 +11,7 @@ import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
+import { EnvelopesCard } from './components/EnvelopesCard'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -74,7 +75,13 @@ function AuthenticatedApp({ session }: { session: Session }) {
         periodStart={period.start}
         periodEnd={period.end}
       />
-      <ExpenseForm householdId={membership.data.household_id} />
+      <ExpenseForm householdId={membership.data.household_id} isManager={isManager} />
+      <EnvelopesCard
+        householdId={membership.data.household_id}
+        periodStart={period.start}
+        periodEnd={period.end}
+        isManager={isManager}
+      />
       <ExpenseList
         householdId={membership.data.household_id}
         userId={session.user.id}

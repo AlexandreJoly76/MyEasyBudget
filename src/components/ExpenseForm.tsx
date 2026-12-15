@@ -12,7 +12,12 @@ const DEFAULT_CATEGORIES = [
   'Divers',
 ]
 
-export function ExpenseForm({ householdId }: { householdId: string }) {
+type ExpenseFormProps = {
+  householdId: string
+  isManager: boolean
+}
+
+export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -49,6 +54,7 @@ export function ExpenseForm({ householdId }: { householdId: string }) {
       return
     }
     await categories.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
   }
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -75,6 +81,7 @@ export function ExpenseForm({ householdId }: { householdId: string }) {
     setNote('')
     await queryClient.invalidateQueries({ queryKey: ['expenses'] })
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
   }
 
   if (categories.isPending) return null
@@ -99,7 +106,13 @@ export function ExpenseForm({ householdId }: { householdId: string }) {
         />
       </label>
 
-      {categories.data?.length === 0 && (
+      {categories.data?.length === 0 && !isManager && (
+        <p className="text-sm text-muted">
+          Le gestionnaire n'a pas encore créé les enveloppes du foyer.
+        </p>
+      )}
+
+      {categories.data?.length === 0 && isManager && (
         <button
           type="button"
           onClick={addDefaultCategories}

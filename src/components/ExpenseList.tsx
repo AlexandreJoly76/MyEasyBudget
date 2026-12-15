@@ -54,6 +54,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
     }
     await expenses.refetch()
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
   }
 
   if (expenses.isPending) return null
