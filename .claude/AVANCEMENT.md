@@ -58,7 +58,7 @@ Rien de provisoire pour l'instant.
 - Modifier une dépense, choisir sa date.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Enveloppes, suite : retirer un budget, créer, renommer et supprimer une enveloppe ; vrai écran avec la navigation.
-- Compte épargne : versements, retraits, historique (écran Épargne de la maquette).
+- Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique des dépenses par jour avec filtres.
 - Mot de passe oublié, types Supabase générés, temps réel, PWA.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
