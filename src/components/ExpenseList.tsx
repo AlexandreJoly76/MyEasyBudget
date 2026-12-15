@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
+import { ExpenseEditForm } from './ExpenseEditForm'
 
 type Expense = {
   id: string
+  category_id: string
   amount_cents: number
   note: string | null
   spent_on: string
@@ -22,6 +24,8 @@ type ExpenseListProps = {
 export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps) {
   const queryClient = useQueryClient()
   const [error, setError] = useState('')
+  // La dépense en cours de modification ; null si aucune
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const expenses = useQuery({
     queryKey: ['expenses', householdId],
@@ -29,7 +33,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
       const { data, error } = await supabase
         .from('expenses')
         .select(
-          'id, amount_cents, note, spent_on, created_by, category:categories(name), author:profiles(display_name)',
+          'id, category_id, amount_cents, note, spent_on, created_by, category:categories(name), author:profiles(display_name)',
         )
         .eq('household_id', householdId)
         .order('spent_on', { ascending: false })
@@ -52,6 +56,13 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
       setError(error.message)
       return
     }
+    await expenses.refetch()
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
+  }
+
+  async function handleEditSaved() {
+    setEditingId(null)
     await expenses.refetch()
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
     await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
@@ -82,30 +93,60 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
       )}
 
       <ul className="divide-y divide-line">
-        {expenses.data.map((expense) => (
-          <li key={expense.id} className="flex items-center justify-between gap-3 py-3">
-            <div className="min-w-0">
-              <p className="font-semibold">{expense.category.name}</p>
-              <p className="text-sm text-muted">
-                {formatDay(expense.spent_on)} ·{' '}
-                {expense.author?.display_name ?? 'Ancien membre'}
-              </p>
-              {expense.note && <p className="text-sm wrap-break-word">{expense.note}</p>}
-            </div>
-            <div className="shrink-0 text-right">
-              <p className="font-title font-bold">{formatEuros(expense.amount_cents)}</p>
-              {(isManager || expense.created_by === userId) && (
-                <button
-                  type="button"
-                  onClick={() => deleteExpense(expense)}
-                  className="py-2 text-sm font-semibold text-danger"
-                >
-                  Supprimer
-                </button>
-              )}
-            </div>
-          </li>
-        ))}
+        {expenses.data.map((expense) => {
+          const canChange = isManager || expense.created_by === userId
+
+          if (expense.id === editingId) {
+            return (
+              <li key={expense.id}>
+                <ExpenseEditForm
+                  householdId={householdId}
+                  expense={expense}
+                  onSaved={handleEditSaved}
+                  onCancel={() => setEditingId(null)}
+                />
+              </li>
+            )
+          }
+
+          return (
+            <li key={expense.id} className="flex items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="font-semibold">{expense.category.name}</p>
+                <p className="text-sm text-muted">
+                  {formatDay(expense.spent_on)} ·{' '}
+                  {expense.author?.display_name ?? 'Ancien membre'}
+                </p>
+                {expense.note && (
+                  <p className="text-sm wrap-break-word">{expense.note}</p>
+                )}
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="font-title font-bold">
+                  {formatEuros(expense.amount_cents)}
+                </p>
+                {canChange && (
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(expense.id)}
+                      className="py-2 text-sm font-semibold text-brand"
+                    >
+                      Modifier
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteExpense(expense)}
+                      className="py-2 text-sm font-semibold text-danger"
+                    >
+                      Supprimer
+                    </button>
+                  </div>
+                )}
+              </div>
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

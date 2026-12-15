@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatShortDay } from './day'
+import { formatShortDay, toLocalIsoDay } from './day'
 
 describe('formatShortDay', () => {
   it('affiche le jour et le mois abrégé', () => {
@@ -8,5 +8,15 @@ describe('formatShortDay', () => {
 
   it('garde le bon jour quel que soit le fuseau horaire', () => {
     expect(formatShortDay('2027-01-01')).toBe('1 janv.')
+  })
+})
+
+describe('toLocalIsoDay', () => {
+  it('écrit le jour au format de la base, avec des zéros', () => {
+    expect(toLocalIsoDay(new Date(2026, 0, 5))).toBe('2026-01-05')
+  })
+
+  it('garde le jour local juste après minuit', () => {
+    expect(toLocalIsoDay(new Date(2026, 11, 15, 0, 30))).toBe('2026-12-15')
   })
 })

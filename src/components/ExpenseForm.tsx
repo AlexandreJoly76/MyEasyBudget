@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
+import { toLocalIsoDay } from '../lib/day'
 
 const DEFAULT_CATEGORIES = [
   'Courses',
@@ -22,6 +23,8 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   const [amount, setAmount] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [note, setNote] = useState('')
+  const [today] = useState(() => toLocalIsoDay(new Date()))
+  const [spentOn, setSpentOn] = useState(today)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -40,7 +43,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   })
 
   const amountCents = eurosToCents(amount)
-  const canSubmit = amountCents > 0 && categoryId !== '' && !loading
+  const canSubmit = amountCents > 0 && categoryId !== '' && spentOn !== '' && !loading
 
   async function addDefaultCategories() {
     setError('')
@@ -68,6 +71,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
       category_id: categoryId,
       amount_cents: amountCents,
       note: note.trim() || null,
+      spent_on: spentOn,
     })
 
     setLoading(false)
@@ -137,6 +141,18 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
           </button>
         ))}
       </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-semibold">Date</span>
+        <input
+          type="date"
+          required
+          max={today}
+          value={spentOn}
+          onChange={(e) => setSpentOn(e.target.value)}
+          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+        />
+      </label>
 
       <input
         type="text"

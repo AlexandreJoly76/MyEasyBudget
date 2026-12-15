@@ -9,3 +9,14 @@ export function formatShortDay(day: string): string {
     timeZone: 'UTC',
   })
 }
+
+/**
+ * Le jour d'une date, à l'heure locale, au format de la base : → "2026-12-05".
+ * On n'utilise pas toISOString(), qui passe en UTC : à 0 h 30 à Paris, il donnerait la veille.
+ */
+export function toLocalIsoDay(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
