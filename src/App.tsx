@@ -7,6 +7,7 @@ import { LoginScreen } from './components/LoginScreen'
 import { SavingsCard } from './components/SavingsCard'
 import { JoinHouseholdScreen } from './components/JoinHouseholdScreen'
 import { SalaryCard } from './components/SalaryCard'
+import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
@@ -78,6 +79,10 @@ function AuthenticatedApp({ session }: { session: Session }) {
         householdId={membership.data.household_id}
         userId={session.user.id}
         periodStart={period.start}
+      />
+      <FixedChargesCard
+        householdId={membership.data.household_id}
+        isManager={membership.data.role === 'manager'}
       />
       {membership.data.role === 'manager' && <InviteCard />}
 
