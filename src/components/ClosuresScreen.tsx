@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CheckIcon } from '@phosphor-icons/react'
 import { useClosedPeriods } from '../hooks/useClosedPeriods'
 import { formatShortDay } from '../lib/day'
 import type { PastPeriod } from '../lib/period'
@@ -38,7 +39,7 @@ export function ClosuresScreen({
 
   return (
     <>
-      <ul className="mt-4 flex flex-col gap-2">
+      <ul className="mt-4 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
         {pastPeriods.map((period) => {
           const isClosed = closedPeriods.data.includes(period.start)
           const isSelected = period.start === selectedStart
@@ -48,18 +49,21 @@ export function ClosuresScreen({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedStart(period.start)}
-                className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-4 ${
-                  isSelected ? 'border-brand bg-brand-soft' : 'border-line bg-surface'
+                className={`flex min-h-15 w-full items-center gap-3 px-4 text-left ${
+                  isSelected ? 'bg-brand-soft' : ''
                 }`}
               >
-                <span className="font-medium">
+                <span className="flex-1 font-semibold">
                   Du {formatShortDay(period.start)} au {formatShortDay(period.end)}
                 </span>
-                <span
-                  className={`text-sm font-semibold ${isClosed ? 'text-brand' : 'text-warning'}`}
-                >
-                  {isClosed ? 'Clôturée' : 'À clôturer'}
-                </span>
+                {isClosed ? (
+                  <>
+                    <span className="text-sm font-semibold text-muted">Clôturée</span>
+                    <ClosedStamp />
+                  </>
+                ) : (
+                  <span className="text-sm font-bold text-brand">À clôturer</span>
+                )}
               </button>
             </li>
           )
@@ -77,5 +81,19 @@ export function ClosuresScreen({
         />
       )}
     </>
+  )
+}
+
+/** Le petit tampon rond, penché, posé sur une période déjà clôturée */
+function ClosedStamp() {
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-11 shrink-0 -rotate-8 items-center justify-center rounded-full border-2 border-stamp text-stamp"
+    >
+      <span className="flex size-8.5 items-center justify-center rounded-full border border-stamp">
+        <CheckIcon size={16} weight="bold" />
+      </span>
+    </span>
   )
 }

@@ -103,11 +103,10 @@ export function PeriodClosure({
   const showForm = isManager && (!isClosed || isEditing)
 
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-      <h2 className="font-semibold">Fin de période</h2>
-      <p className="text-sm text-muted">
+    <section>
+      <h2 className="mt-6 mb-1.5 font-title text-[22px]">
         Du {formatShortDay(periodStart)} au {formatShortDay(periodEnd)}
-      </p>
+      </h2>
 
       {showForm ? (
         <ClosureForm
@@ -130,7 +129,7 @@ export function PeriodClosure({
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="mt-3 h-12 w-full rounded-lg border border-brand font-bold text-brand"
+          className="mt-3 h-13 w-full rounded-lg border-[1.5px] border-brand font-bold text-brand"
         >
           Modifier cette clôture
         </button>
@@ -151,7 +150,7 @@ function ClosureSummary({ figures }: { figures: Figures }) {
     figures.income_cents - figures.fixed_charges_cents - figures.expenses_cents
 
   return (
-    <dl className="mt-3 divide-y divide-line">
+    <dl className="divide-y divide-dashed divide-line rounded-lg border border-line bg-surface px-4 py-1">
       <Figure label="Revenu du foyer" cents={figures.income_cents} />
       <Figure label="Charges fixes" cents={-figures.fixed_charges_cents} />
       <Figure label="Dépenses variables" cents={-figures.expenses_cents} />
@@ -162,9 +161,9 @@ function ClosureSummary({ figures }: { figures: Figures }) {
 
 function Figure({ label, cents }: { label: string; cents: number }) {
   return (
-    <div className="flex justify-between gap-3 py-2">
-      <dt>{label}</dt>
-      <dd className="font-bold">{formatEuros(cents)}</dd>
+    <div className="flex items-center justify-between gap-3 py-3">
+      <dt className="text-muted">{label}</dt>
+      <dd className="font-title text-lg">{formatEuros(cents)}</dd>
     </div>
   )
 }
@@ -232,55 +231,108 @@ function ClosureForm({
     await onSaved()
   }
 
+  // Le bouton dit exactement ce qui va se passer
+  let submitLabel = 'Clôturer la période'
+  if (loading) {
+    submitLabel = 'Patiente…'
+  } else if (savedIsValid && savedCents > 0) {
+    submitLabel = `Clôturer et épargner ${formatEuros(savedCents)}`
+  } else if (savedIsValid) {
+    submitLabel = 'Clôturer sans épargner'
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
-      <AmountField label="Revenu du foyer" value={income} onChange={setIncome} />
-      <AmountField
-        label="Charges fixes"
-        value={fixedCharges}
-        onChange={setFixedCharges}
-      />
-      <AmountField label="Dépenses variables" value={expenses} onChange={setExpenses} />
-      <p className="text-sm text-muted">
-        Ces chiffres sont calculés pour toi. Corrige-les s'ils ne sont pas justes.
-      </p>
+    <form onSubmit={handleSubmit}>
+      <div className="divide-y divide-dashed divide-line rounded-lg border border-line bg-surface px-4 py-1">
+        <LedgerField label="Revenu du foyer" value={income} onChange={setIncome} />
+        <LedgerField
+          label="Charges fixes"
+          value={fixedCharges}
+          onChange={setFixedCharges}
+        />
+        <LedgerField label="Dépenses variables" value={expenses} onChange={setExpenses} />
+        <p className="py-2 text-sm text-muted">
+          Calculé pour toi. Corrige un chiffre s'il n'est pas juste.
+        </p>
+      </div>
 
-      <p className="font-semibold">Reste : {formatEuros(remainingCents)}</p>
+      {/* L'enveloppe qu'on scelle : ce qui reste, et ce qu'on met de côté */}
+      <div className="relative mt-3.5 overflow-hidden rounded-lg bg-hero p-5.5 text-on-hero">
+        <svg
+          viewBox="0 0 100 30"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-27 w-full"
+        >
+          <path
+            d="M0 0 50 25 100 0"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity=".18"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
 
-      {remainingCents > 0 ? (
-        <>
-          <div className="grid grid-cols-3 gap-2">
-            <ChoiceButton
-              label="Tout épargner"
-              isSelected={savedCents === remainingCents}
-              onClick={() => setSaved(centsToEurosText(remainingCents))}
-            />
-            <ChoiceButton
-              label="Moitié"
-              isSelected={savedCents === halfCents}
-              onClick={() => setSaved(centsToEurosText(halfCents))}
-            />
-            <ChoiceButton
-              label="Rien"
-              isSelected={savedCents === 0}
-              onClick={() => setSaved('0')}
-            />
-          </div>
-          <AmountField label="À l'épargne" value={saved} onChange={setSaved} />
-          {savedCents > maxSavedCents && (
-            <p className="text-sm text-danger">
-              C'est plus que ce qui reste ({formatEuros(remainingCents)}).
+        <div className="relative">
+          <p className="text-[15px] font-semibold text-hero-muted">
+            Il reste sur la période
+          </p>
+          <p className="mt-1.5 font-title text-5xl leading-none">
+            {formatEuros(remainingCents)}
+          </p>
+
+          {remainingCents > 0 ? (
+            <>
+              <p className="mt-5.5 mb-2 text-[15px] font-semibold text-hero-muted">
+                À mettre de côté
+              </p>
+              <div className="grid grid-cols-3 gap-1.5">
+                <ChoiceButton
+                  label="Tout"
+                  isSelected={savedCents === remainingCents}
+                  onClick={() => setSaved(centsToEurosText(remainingCents))}
+                />
+                <ChoiceButton
+                  label="La moitié"
+                  isSelected={savedCents === halfCents}
+                  onClick={() => setSaved(centsToEurosText(halfCents))}
+                />
+                <ChoiceButton
+                  label="Rien"
+                  isSelected={savedCents === 0}
+                  onClick={() => setSaved('0')}
+                />
+              </div>
+              <label className="mt-3 flex items-center gap-3">
+                <span className="flex-1 text-[15px] text-hero-muted">
+                  Ou un autre montant
+                </span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  value={saved}
+                  onChange={(e) => setSaved(e.target.value)}
+                  className="h-11 w-30 rounded-lg bg-white/12 px-3 text-right font-title text-lg text-on-hero"
+                />
+              </label>
+              {savedCents > maxSavedCents && (
+                <p className="mt-2 text-sm font-semibold">
+                  C'est plus que ce qui reste ({formatEuros(remainingCents)}).
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="mt-4 text-[15px]">
+              Le foyer a dépensé plus que ses revenus : rien à épargner cette fois.
             </p>
           )}
-        </>
-      ) : (
-        <p className="text-sm">
-          Le foyer a dépensé plus que ses revenus : rien à épargner cette fois.
-        </p>
-      )}
+        </div>
+      </div>
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
           {error}
         </p>
       )}
@@ -288,31 +340,32 @@ function ClosureForm({
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="mt-4 h-14 w-full rounded-lg bg-stamp font-bold text-on-stamp disabled:opacity-60"
       >
-        {loading ? 'Patiente…' : 'Valider la clôture'}
+        {submitLabel}
       </button>
     </form>
   )
 }
 
-type AmountFieldProps = {
+type LedgerFieldProps = {
   label: string
   value: string
   onChange: (value: string) => void
 }
 
-function AmountField({ label, value, onChange }: AmountFieldProps) {
+/** Une ligne du carnet : le libellé à gauche, le montant corrigeable à droite */
+function LedgerField({ label, value, onChange }: LedgerFieldProps) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-sm font-semibold">{label}</span>
+    <label className="flex items-center gap-3 py-2">
+      <span className="flex-1 text-muted">{label}</span>
       <input
         type="text"
         inputMode="decimal"
         required
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
+        className="h-11 w-30 rounded-lg border border-line bg-background px-3 text-right font-title text-lg"
       />
     </label>
   )
@@ -325,15 +378,15 @@ type ChoiceButtonProps = {
   onClick: () => void
 }
 
-/** Un raccourci de montant : en vert quand il est choisi, bordure verte au survol */
+/** Un raccourci de montant, posé sur l'enveloppe verte : blanc quand il est choisi */
 function ChoiceButton({ label, isSelected, onClick }: ChoiceButtonProps) {
   return (
     <button
       type="button"
       aria-pressed={isSelected}
       onClick={onClick}
-      className={`h-11 rounded-lg border text-sm font-semibold hover:border-brand ${
-        isSelected ? 'border-brand bg-brand text-on-brand' : 'border-line bg-background'
+      className={`h-10.5 rounded-lg text-[15px] font-bold ${
+        isSelected ? 'bg-white text-hero' : 'bg-white/12 text-on-hero'
       }`}
     >
       {label}
