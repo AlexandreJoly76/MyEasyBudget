@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { supabase } from './lib/supabase'
 import { getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
+import { canManage, getRoleLabel } from './lib/roles'
 import { useMembership } from './hooks/useMembership'
 import { LoginScreen } from './components/LoginScreen'
 import { NewPasswordScreen } from './components/NewPasswordScreen'
@@ -15,6 +16,7 @@ import { ClosureReminder } from './components/ClosureReminder'
 import { ClosuresScreen } from './components/ClosuresScreen'
 import { FixedChargesCard } from './components/FixedChargesCard'
 import { InviteCard } from './components/InviteCard'
+import { MembersCard } from './components/MembersCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
 import { ExpenseHistory } from './components/ExpenseHistory'
@@ -79,8 +81,9 @@ function AuthenticatedApp({ session }: { session: Session }) {
   }
 
   const householdId = membership.data.household_id
-  const isManager = membership.data.role === 'manager'
-  const roleLabel = isManager ? 'gestionnaire' : 'membre'
+  const role = membership.data.role
+  // isManager : « peut gérer le foyer », vrai aussi pour un co-gestionnaire
+  const isManager = canManage(role)
   const period = getPeriod(today, membership.data.household.reference_day)
   // Les périodes terminées depuis la création du foyer, à clôturer ou déjà clôturées
   const pastPeriods = listPastPeriods(
@@ -173,6 +176,11 @@ function AuthenticatedApp({ session }: { session: Session }) {
                   previousPeriodStart={period.previousStart}
                 />
                 <FixedChargesCard householdId={householdId} isManager={isManager} />
+                <MembersCard
+                  householdId={householdId}
+                  userId={session.user.id}
+                  isMainManager={role === 'manager'}
+                />
                 {isManager && <InviteCard />}
               </>
             }
@@ -183,7 +191,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
               <ProfileScreen
                 userId={session.user.id}
                 email={session.user.email ?? ''}
-                roleLabel={roleLabel}
+                roleLabel={getRoleLabel(role)}
               />
             }
           />

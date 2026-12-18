@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
+import type { MemberRole } from '../lib/roles'
 
 export type Membership = {
   household_id: string
-  role: 'manager' | 'member'
+  role: MemberRole
   household: { name: string; reference_day: number; created_at: string }
 }
 

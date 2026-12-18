@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 36 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 13 migrations sont appliquées sur Supabase.
+Les étapes 1 à 37 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 15 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -50,6 +50,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 34 | PWA : manifeste, icônes « MEB » (192, 512 any + maskable, Apple 180), sans service worker |
 | 35 | Page Profil : pseudo (`display_name` seule colonne modifiable), compte, changement de mot de passe, pastille dans l'en-tête |
 | 36 | Codes d'invitation à usage unique (`used_by`, `used_at`, `update … returning` dans `join_household`) |
+| 37 | Rôle co-gestionnaire : mêmes droits que le gestionnaire sauf changer les rôles (`set_member_role`), carte « Membres du foyer » |
 
 ## Provisoire
 
@@ -90,6 +91,8 @@ Rien de provisoire pour l'instant.
 - Icône de l'appli « MEB » : Inter Black blanc, E menthe `#8ce8cd`, pousse pleine menthe au-dessus du E,
   dégradé `#16927a` → `#073f35`, lettres dans les 300 px centraux (zone sûre maskable). Dessinée sur un
   canvas (pas de SVG source : le texte dépend de la police). Le favicon reste la pousse seule.
+- Rôles : `is_manager()` signifie « peut gérer le foyer » (gestionnaire ou co-gestionnaire). Les actions
+  réservées au seul gestionnaire (changer les rôles, plus tard supprimer le foyer) vérifient `role = 'manager'`.
 - PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
   de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.
