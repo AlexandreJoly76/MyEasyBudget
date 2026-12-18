@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatDayWithWeekday,
+  formatLongDay,
   formatRelativeDay,
   formatSpentOnLabel,
   formatShortDay,
@@ -61,5 +62,11 @@ describe('formatSpentOnLabel', () => {
 
   it('écrit seulement le jour pour une date plus ancienne', () => {
     expect(formatSpentOnLabel('2026-12-16', '2026-12-18')).toBe('mercredi 16 décembre')
+  })
+})
+
+describe('formatLongDay', () => {
+  it('écrit le jour de la semaine et le mois en toutes lettres', () => {
+    expect(formatLongDay('2026-12-18')).toBe('vendredi 18 décembre')
   })
 })

@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { CaretDownIcon } from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
-import { formatDayWithWeekday, formatShortDay } from '../lib/day'
+import { formatLongDay, formatShortDay } from '../lib/day'
 import { sumCents } from '../lib/savings'
 import { groupExpensesByDay } from '../lib/expenseHistory'
 import type { PastPeriod } from '../lib/period'
@@ -98,63 +99,58 @@ export function ExpenseHistory({
     },
   })
 
+  // La période en cours s'appelle simplement « Période en cours »
+  function getPeriodLabel(period: PastPeriod, index: number): string {
+    if (index === 0) {
+      return 'Période en cours'
+    }
+    return `Du ${formatShortDay(period.start)} au ${formatShortDay(period.end)}`
+  }
+
   return (
     <>
-      <div className="mt-4 flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">Période</span>
-          <select
-            value={selectedPeriod.start}
-            onChange={(e) => setPeriodStart(e.target.value)}
-            className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
-          >
-            {periods.map((period, index) => {
-              let label = `Du ${formatShortDay(period.start)} au ${formatShortDay(period.end)}`
-              if (index === 0) {
-                label += ' (en cours)'
-              }
-              return (
-                <option key={period.start} value={period.start}>
-                  {label}
-                </option>
-              )
-            })}
-          </select>
-        </label>
+      {/* Les filtres en pastilles, sur une ligne qui défile si elle déborde */}
+      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
+        <FilterChip
+          label="Période"
+          value={selectedPeriod.start}
+          isActive={true}
+          onChange={setPeriodStart}
+        >
+          {periods.map((period, index) => (
+            <option key={period.start} value={period.start}>
+              {getPeriodLabel(period, index)}
+            </option>
+          ))}
+        </FilterChip>
 
-        <div className="grid grid-cols-2 gap-2">
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Enveloppe</span>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="h-13 rounded-lg border border-line bg-surface px-3 text-base"
-            >
-              <option value="">Toutes</option>
-              {categories.data?.map((category) => (
-                <option key={category.id} value={category.id}>
-                  {category.name}
-                </option>
-              ))}
-            </select>
-          </label>
+        <FilterChip
+          label="Enveloppe"
+          value={categoryId}
+          isActive={categoryId !== ''}
+          onChange={setCategoryId}
+        >
+          <option value="">Toutes les enveloppes</option>
+          {categories.data?.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+            </option>
+          ))}
+        </FilterChip>
 
-          <label className="flex flex-col gap-1.5">
-            <span className="text-sm font-semibold">Personne</span>
-            <select
-              value={authorId}
-              onChange={(e) => setAuthorId(e.target.value)}
-              className="h-13 rounded-lg border border-line bg-surface px-3 text-base"
-            >
-              <option value="">Tout le monde</option>
-              {members.data?.map((member) => (
-                <option key={member.user_id} value={member.user_id}>
-                  {member.profile.display_name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
+        <FilterChip
+          label="Personne"
+          value={authorId}
+          isActive={authorId !== ''}
+          onChange={setAuthorId}
+        >
+          <option value="">Tout le monde</option>
+          {members.data?.map((member) => (
+            <option key={member.user_id} value={member.user_id}>
+              {member.profile.display_name}
+            </option>
+          ))}
+        </FilterChip>
       </div>
 
       {categories.isError && (
@@ -204,34 +200,72 @@ function ExpenseDays({ householdId, userId, isManager, expenses }: ExpenseDaysPr
 
   return (
     <>
-      <p className="mt-6 flex items-baseline justify-between gap-3">
+      <p className="mt-5 flex items-baseline justify-between gap-3">
         <span className="text-muted">{expenseCountLabel}</span>
-        <span className="font-title text-2xl">{formatEuros(totalCents)}</span>
+        <span className="font-title text-[28px]">{formatEuros(totalCents)}</span>
       </p>
 
       {groupExpensesByDay(expenses).map((expenseDay) => (
-        <section
-          key={expenseDay.day}
-          className="mt-4 rounded-lg border border-line bg-surface p-5"
-        >
-          <h3 className="flex justify-between gap-3 font-semibold">
-            <span>{formatDayWithWeekday(expenseDay.day)}</span>
-            <span className="text-muted">{formatEuros(expenseDay.totalCents)}</span>
-          </h3>
+        <section key={expenseDay.day} className="mt-5">
+          <h2 className="mb-1.5 flex items-baseline justify-between gap-3">
+            {/* first-letter:uppercase : « vendredi » s'affiche « Vendredi » */}
+            <span className="block font-title text-lg first-letter:uppercase">
+              {formatLongDay(expenseDay.day)}
+            </span>
+            <span className="text-sm text-muted">
+              {formatEuros(expenseDay.totalCents)}
+            </span>
+          </h2>
 
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
             {expenseDay.expenses.map((expense) => (
               <ExpenseRow
                 key={expense.id}
                 householdId={householdId}
                 expense={expense}
                 canChange={isManager || expense.created_by === userId}
-                showDay={false}
               />
             ))}
           </ul>
         </section>
       ))}
     </>
+  )
+}
+
+type FilterChipProps = {
+  /** Lu par les lecteurs d'écran : la pastille n'affiche que la valeur choisie */
+  label: string
+  value: string
+  /** Vrai quand le filtre réduit la liste : la pastille passe en vert */
+  isActive: boolean
+  onChange: (value: string) => void
+  children: ReactNode
+}
+
+/** Un filtre en forme de pastille : un vrai menu déroulant, habillé */
+function FilterChip({ label, value, isActive, onChange, children }: FilterChipProps) {
+  let colorClasses = 'border-line bg-surface text-ink'
+  if (isActive) {
+    colorClasses = 'border-transparent bg-brand-soft text-brand'
+  }
+
+  return (
+    <label className="relative shrink-0">
+      <span className="sr-only">{label}</span>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={`h-9.5 appearance-none rounded-full border pr-8 pl-3.5 text-sm font-semibold ${colorClasses}`}
+      >
+        {children}
+      </select>
+      <CaretDownIcon
+        size={14}
+        weight="bold"
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 ${isActive ? 'text-brand' : 'text-muted'}`}
+      />
+    </label>
   )
 }

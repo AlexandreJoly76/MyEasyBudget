@@ -51,17 +51,22 @@ export function formatRelativeDay(day: string, today: string): string {
   return formatDayWithWeekday(day)
 }
 
-/**
- * Le jour d'une dépense écrit en toutes lettres, sous le formulaire :
- * « Aujourd'hui, vendredi 18 décembre », « Hier, jeudi 17 décembre », sinon « mercredi 16 décembre ».
- */
-export function formatSpentOnLabel(day: string, today: string): string {
-  const longDay = new Date(day).toLocaleDateString('fr-FR', {
+/** Formate un jour en toutes lettres : "2026-12-18" → "vendredi 18 décembre" */
+export function formatLongDay(day: string): string {
+  return new Date(day).toLocaleDateString('fr-FR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     timeZone: 'UTC',
   })
+}
+
+/**
+ * Le jour d'une dépense écrit en toutes lettres, sous le formulaire :
+ * « Aujourd'hui, vendredi 18 décembre », « Hier, jeudi 17 décembre », sinon « mercredi 16 décembre ».
+ */
+export function formatSpentOnLabel(day: string, today: string): string {
+  const longDay = formatLongDay(day)
 
   const relativeDay = formatRelativeDay(day, today)
   if (relativeDay === "Aujourd'hui" || relativeDay === 'Hier') {
