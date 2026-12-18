@@ -38,7 +38,9 @@ export function ClosuresScreen({
 
   return (
     <>
-      <ul className="mt-6 flex flex-col gap-2">
+      <h2 className="mt-6 font-title text-2xl">Clôtures</h2>
+
+      <ul className="mt-3 flex flex-col gap-2">
         {pastPeriods.map((period) => {
           const isClosed = closedPeriods.data.includes(period.start)
           const isSelected = period.start === selectedStart

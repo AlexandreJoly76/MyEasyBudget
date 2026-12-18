@@ -189,6 +189,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
             path="/foyer"
             element={
               <>
+                <h2 className="mt-6 font-title text-2xl">Foyer</h2>
                 <SalaryCard
                   householdId={householdId}
                   userId={session.user.id}

@@ -90,7 +90,7 @@ export function SalaryCard({
 
   if (salaries.isError) {
     return (
-      <p role="alert" className="mt-6 text-sm font-medium text-danger">
+      <p role="alert" className="mt-3 text-sm font-medium text-danger">
         Impossible de charger les salaires : {salaries.error.message}
       </p>
     )
@@ -108,7 +108,7 @@ export function SalaryCard({
   const proposedSalary = hasMySalary ? null : previousSalary.data
 
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
+    <section className="mt-3 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Revenu du foyer</h2>
       <p className="mt-1 font-title text-3xl">{formatEuros(totalCents)}</p>
 

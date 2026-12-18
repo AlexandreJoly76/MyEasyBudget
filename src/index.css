@@ -19,6 +19,7 @@
   --c-warning-soft: #fcebd2;
   --c-danger: #a32e0c; /* enveloppe dépassée, déficit */
   --c-stamp: #f4c21b; /* tampon de la poste, sur l'enveloppe de l'accueil */
+  --c-on-stamp: #3d2f00; /* texte ou icône posé sur ce jaune */
 }
 
 /* 2. Les mêmes couleurs en mode sombre : seules les valeurs changent */
@@ -39,6 +40,7 @@
     --c-warning-soft: #3a2a12;
     --c-danger: #ffb59b;
     --c-stamp: #f4c21b;
+    --c-on-stamp: #3d2f00;
   }
 }
 
@@ -60,6 +62,7 @@
   --color-warning-soft: var(--c-warning-soft);
   --color-danger: var(--c-danger);
   --color-stamp: var(--c-stamp);
+  --color-on-stamp: var(--c-on-stamp);
 
   --font-sans: 'Onest Variable', system-ui, sans-serif;
   /* Young Serif n'existe qu'en une seule graisse : pas de font-bold avec font-title */
