@@ -3,7 +3,7 @@
 Fichier de suivi, mis à jour à la fin de chaque étape.
 Il dit où on en est, ce qui est provisoire et ce qui reste à faire.
 
-Dernière mise à jour : 2026-12-15
+Dernière mise à jour : 2026-12-18 (fin de session, avant la limite de tokens hebdomadaire)
 
 ## Où on en est
 
@@ -12,15 +12,9 @@ Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
-**Refonte visuelle en cours** (direction validée dans la maquette, page « Nouvelle direction » : vert
-actuel, Young Serif pour titres et montants, Onest pour le texte, coins de 8 px, enveloppe et tampon
-sur l'accueil). Plan : 42 polices et coins, 43 accueil, 44 enveloppes en cartes, 45 nouvelle dépense,
-46 finitions (bouton « + » jaune, titres).
-
-La refonte visuelle (étapes 42 à 46) est terminée.
-
-Maquette « Nouvelle direction » validée le 18 déc. 2026 pour les 13 écrans (canevas, page « Nouvelle direction »).
-Les 13 écrans sont codés comme sur la maquette (étapes 47 à 54) : la refonte « Nouvelle direction » est terminée.
+La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
+plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 59).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -28,6 +22,64 @@ Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d
 
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
+
+## Reprendre une session
+
+À lire en premier pour reprendre exactement là où on s'est arrêté.
+
+### Comment on travaille
+
+- **Rôle** : Claude est le mentor de l'utilisateur, en français, de façon pédagogique avec des mots simples
+  et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
+  Claude relit, signale les erreurs en les illustrant et en les expliquant.
+- **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **60**) :
+  1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
+     `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
+     390 × 844 en clair et en sombre.
+  2. Claude présente l'étape : objectif, fichiers, choix techniques, vérifications, limites, quoi tester,
+     et une **question de compréhension**.
+  3. Il demande « Qui écrit les fichiers de l'étape N ? » : « Écris-les pour moi » ou « Je les tape ».
+  4. Une fois les fichiers dans le projet : vérifications relancées, ligne « Étape N en cours » dans ce
+     fichier, puis « Je commite et je pousse l'étape N ? ».
+  5. Au commit : ce fichier mis à jour (étapes 1 à N, ligne du tableau), commit `type(portée): description`
+     en français, `git push origin main`.
+- **Migrations** : Claude les écrit, l'utilisateur les applique lui-même avec `npx supabase db push`
+  (mot de passe tapé dans son terminal, jamais dans le chat).
+- **Sécurité** : jamais de secret (clé secrète Supabase, mot de passe de la base, jetons Vercel) dans le
+  code, git ou le chat ; `.env.local` n'est jamais commité ni copié.
+
+### La maquette
+
+- Canevas de maquettes (artefact Claude, privé) : https://claude.ai/artifact/QZCcdvn7tMQwanWwNQfZVC,
+  page « Nouvelle direction ». Dernière version : `1797599985-8f29`.
+- Il contient les 13 écrans en clair et en sombre, « Nouvelle enveloppe » (clair et sombre) et la planche
+  « L'icône de l'appli » (proposition F retenue).
+- Les scripts qui ont généré ces planches et la démo avec de fausses données étaient dans le dossier
+  temporaire de la session : ils peuvent avoir disparu. Pour vérifier un écran, `npm run dev` suffit
+  (avec un compte de test) ; pour une nouvelle planche, la redessiner dans le canevas.
+- L'icône se redessine à partir de `public/favicon.svg` (même dessin, coins arrondis en plus). Les PNG
+  sont faits avec Chrome sans fenêtre (ImageMagick dessine mal les traits et les rotations).
+
+### Questions de compréhension restées sans réponse
+
+À reposer à l'utilisateur à la reprise, une ou deux à la fois :
+
+1. À quoi sert `border-current` ?
+2. Pourquoi utiliser `text-hero` à cet endroit ?
+3. Pourquoi l'ordre des `if` compte dans `FixedChargeRow` ?
+4. Que fait `!isChangingPassword` dans le `onClick` du Profil ?
+5. À quoi sert `non-scaling-stroke` sur les dessins au trait ?
+6. Étape 55 : pourquoi la limite « pas plus que le solde » ne vaut que pour les retraits ?
+7. Étape 56 : sans `useEffect` ni requête, qu'est-ce qui redessine l'aperçu à chaque lettre tapée ?
+8. Étape 57 : pourquoi une icône maskable à part plutôt qu'une seule icône réduite ?
+9. Étape 58 : en « Automatique », pourquoi supprimer la clé du `localStorage` au lieu d'y écrire `'system'` ?
+10. Étape 59 : pourquoi ne pas supprimer le contour avec `outline-none` ?
+
+### Pistes pour la suite
+
+Proposées à l'utilisateur, aucune choisie pour l'instant (détails dans « À faire plus tard ») :
+dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, liste des codes d'invitation.
 
 ## Étapes terminées
 
@@ -59,7 +111,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 31 | Fenêtre de confirmation `ConfirmDialog` à la place de `window.confirm` |
 | 32 | Historique des dépenses : par jour, filtres période / enveloppe / personne, ligne partagée `ExpenseRow` |
 | 33 | Mot de passe oublié : lien par mail, écran « Nouveau mot de passe » (`PASSWORD_RECOVERY`) |
-| 34 | PWA : manifeste, icônes « MEB » (192, 512 any + maskable, Apple 180), sans service worker |
+| 34 | PWA : manifeste, icônes (192, 512 any + maskable, Apple 180), sans service worker |
 | 35 | Page Profil : pseudo (`display_name` seule colonne modifiable), compte, changement de mot de passe, pastille dans l'en-tête |
 | 36 | Codes d'invitation à usage unique (`used_by`, `used_at`, `update … returning` dans `join_household`) |
 | 37 | Rôle co-gestionnaire : mêmes droits que le gestionnaire sauf changer les rôles (`set_member_role`), carte « Membres du foyer » |
@@ -123,9 +175,15 @@ Rien de provisoire pour l'instant.
 - Les dépenses sont rattachées à un jour (`spent_on`), pas à une période : la période se calcule.
 - Les chiffres d'une période sont figés à sa clôture (table `period_closures`), au lieu de copier les charges fixes dans chaque période.
 - Le solde de l'épargne n'est pas stocké : il se calcule (versements des clôtures − retraits).
-- Icône de l'appli « MEB » : Inter Black blanc, E menthe `#8ce8cd`, pousse pleine menthe au-dessus du E,
-  dégradé `#16927a` → `#073f35`, lettres dans les 300 px centraux (zone sûre maskable). Dessinée sur un
-  canvas (pas de SVG source : le texte dépend de la police). Le favicon reste la pousse seule.
+- Icône de l'appli (étape 57) : enveloppe claire sur le vert `#0B5E50`, jauge de budget, timbre jaune en
+  euros et initiales « MEB » tracées au trait comme une adresse. Source : `public/favicon.svg`. La version
+  maskable (`icon-maskable-512.png`) resserre le dessin à 80 % au centre. Sur iPhone, l'icône ne se met
+  pas à jour toute seule : il faut retirer l'appli de l'écran d'accueil et la rajouter depuis Safari.
+- Apparence : le choix clair / sombre est gardé sur l'appareil (`localStorage`), pas dans Supabase.
+- Se connecter « à la place » d'un membre : idée abandonnée (risque pour les données des familles). Pour
+  voir les données d'un membre : SQL Editor de Supabase, rôle `authenticated` + cet utilisateur.
+- Créer un code d'invitation sans être gestionnaire : `insert` à la main dans `invitations` depuis le SQL
+  Editor (rôle `postgres`), avec `created_by` = le gestionnaire du foyer (fait et testé le 2026-12-18).
 - Rôles : `is_manager()` signifie « peut gérer le foyer » (gestionnaire ou co-gestionnaire). Les actions
   réservées au seul gestionnaire (changer les rôles, plus tard supprimer le foyer) vérifient `role = 'manager'`.
 - Icônes des enveloppes : la base stocke un nom (`icon`, `color`), l'appli le traduit via
