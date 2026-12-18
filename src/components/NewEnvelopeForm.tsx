@@ -61,7 +61,7 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
           placeholder="Vacances"
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -73,7 +73,7 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
           placeholder="Vide = pas de budget"
           value={budget}
           onChange={(e) => setBudget(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -93,7 +93,7 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : "Créer l'enveloppe"}
       </button>

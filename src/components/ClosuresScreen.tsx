@@ -48,7 +48,7 @@ export function ClosuresScreen({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => setSelectedStart(period.start)}
-                className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-2xl border px-4 ${
+                className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border px-4 ${
                   isSelected ? 'border-brand bg-brand-soft' : 'border-line bg-surface'
                 }`}
               >

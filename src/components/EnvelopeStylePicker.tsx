@@ -29,7 +29,7 @@ export function EnvelopeStylePicker({
                 aria-label={choice.label}
                 aria-pressed={isSelected}
                 onClick={() => onIconChange(choice.key)}
-                className={`flex h-13 items-center justify-center rounded-2xl border-2 ${
+                className={`flex h-13 items-center justify-center rounded-lg border-2 ${
                   isSelected ? 'border-brand' : 'border-transparent'
                 }`}
               >

@@ -63,7 +63,7 @@ export function SavingsCard({ householdId, periodStart, periodEnd }: SavingsCard
   }
 
   return (
-    <section className="mt-4 rounded-[28px] bg-hero p-6 text-on-hero">
+    <section className="mt-4 rounded-lg bg-hero p-6 text-on-hero">
       <p className="text-[15px] font-semibold text-hero-muted">
         Potentiellement économisable
       </p>
@@ -76,7 +76,7 @@ export function SavingsCard({ householdId, periodStart, periodEnd }: SavingsCard
       <div className="my-4 h-px bg-on-hero/20" />
       <p className="flex items-center justify-between gap-3 text-sm text-hero-muted">
         Minimum si chaque enveloppe est respectée
-        <span className="shrink-0 font-title text-xl font-bold whitespace-nowrap text-on-hero">
+        <span className="shrink-0 font-title text-xl whitespace-nowrap text-on-hero">
           {formatEuros(savings.data.minimumCents)}
         </span>
       </p>

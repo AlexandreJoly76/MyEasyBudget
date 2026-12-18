@@ -129,7 +129,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 flex flex-col gap-4 rounded-3xl border border-line bg-surface p-5"
+      className="mt-6 flex flex-col gap-4 rounded-lg border border-line bg-surface p-5"
     >
       <h2 className="font-semibold">Nouvelle dépense</h2>
 
@@ -142,7 +142,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
           placeholder="24,50"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-15 rounded-[14px] border border-line bg-background text-center font-title text-3xl font-bold"
+          className="h-15 rounded-lg border border-line bg-background text-center font-title text-3xl"
         />
       </label>
 
@@ -158,7 +158,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
           onClick={addDefaultCategories}
           // Grisé pendant l'envoi : un double-clic n'envoie qu'une seule demande
           disabled={isAddingDefaults}
-          className="h-13 rounded-2xl border-2 border-brand font-bold text-brand disabled:opacity-60"
+          className="h-13 rounded-lg border-2 border-brand font-bold text-brand disabled:opacity-60"
         >
           {isAddingDefaults ? 'Patiente…' : 'Ajouter les enveloppes proposées'}
         </button>
@@ -171,7 +171,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
             type="button"
             aria-pressed={category.id === categoryId}
             onClick={() => setCategoryId(category.id)}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-1 py-2.5 text-sm font-semibold ${
+            className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-1 py-2.5 text-sm font-semibold ${
               category.id === categoryId
                 ? 'border-brand bg-brand-soft'
                 : 'border-line bg-background'
@@ -197,7 +197,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
           max={today}
           value={spentOn}
           onChange={(e) => setSpentOn(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -208,7 +208,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
         placeholder="Note (facultatif)"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
       />
 
       {categories.isError && (
@@ -230,7 +230,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-15 rounded-[20px] bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
+        className="h-15 rounded-lg bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : 'Ajouter la dépense'}
       </button>

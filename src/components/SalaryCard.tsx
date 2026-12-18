@@ -108,9 +108,9 @@ export function SalaryCard({
   const proposedSalary = hasMySalary ? null : previousSalary.data
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Revenu du foyer</h2>
-      <p className="mt-1 font-title text-3xl font-bold">{formatEuros(totalCents)}</p>
+      <p className="mt-1 font-title text-3xl">{formatEuros(totalCents)}</p>
 
       <ul className="mt-3 divide-y divide-line">
         {salaries.data.map((salary) => (
@@ -122,7 +122,7 @@ export function SalaryCard({
       </ul>
 
       {proposedSalary && (
-        <div className="mt-3 flex flex-col gap-3 rounded-2xl bg-warning-soft p-4">
+        <div className="mt-3 flex flex-col gap-3 rounded-lg bg-warning-soft p-4">
           <p className="font-semibold">Confirme ton salaire</p>
           <p className="text-sm">
             La période dernière, tu as gagné {formatEuros(proposedSalary.amount_cents)}.
@@ -132,7 +132,7 @@ export function SalaryCard({
             type="button"
             disabled={loading}
             onClick={() => saveSalary(proposedSalary.amount_cents)}
-            className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+            className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
           >
             Confirmer {formatEuros(proposedSalary.amount_cents)}
           </button>
@@ -157,7 +157,7 @@ export function SalaryCard({
             placeholder="2150"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+            className="h-13 rounded-lg border border-line bg-background px-4 text-base"
           />
         </label>
 
@@ -170,7 +170,7 @@ export function SalaryCard({
         <button
           type="submit"
           disabled={!canSubmit}
-          className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+          className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
         >
           {loading ? 'Patiente…' : 'Enregistrer mon salaire'}
         </button>

@@ -92,7 +92,7 @@ export function ExpenseEditForm({
           required
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -101,7 +101,7 @@ export function ExpenseEditForm({
         <select
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         >
           {categories.data?.map((category) => (
             <option key={category.id} value={category.id}>
@@ -119,7 +119,7 @@ export function ExpenseEditForm({
           max={today}
           value={spentOn}
           onChange={(e) => setSpentOn(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -130,7 +130,7 @@ export function ExpenseEditForm({
         placeholder="Note (facultatif)"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
       />
 
       {categories.isError && (
@@ -148,14 +148,14 @@ export function ExpenseEditForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-12 rounded-2xl border border-line bg-background font-semibold"
+          className="h-12 rounded-lg border border-line bg-background font-semibold"
         >
           Annuler
         </button>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="h-12 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+          className="h-12 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
         >
           {loading ? 'Patiente…' : 'Enregistrer'}
         </button>

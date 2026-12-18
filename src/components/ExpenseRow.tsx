@@ -95,7 +95,7 @@ export function ExpenseRow({
           {expense.note && <p className="text-sm wrap-break-word">{expense.note}</p>}
         </div>
         <div className="shrink-0 text-right">
-          <p className="font-title font-bold">{formatEuros(expense.amount_cents)}</p>
+          <p className="font-title">{formatEuros(expense.amount_cents)}</p>
           {canChange && (
             <div className="flex gap-3">
               <button

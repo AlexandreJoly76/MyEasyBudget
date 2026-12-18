@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from './ForgotPasswordForm'
 type Mode = 'signIn' | 'signUp'
 
 function tabClass(active: boolean) {
-  return `h-11 flex-1 rounded-xl text-[15px] font-semibold ${
+  return `h-11 flex-1 rounded-lg text-[15px] font-semibold ${
     active ? 'bg-surface text-ink shadow-sm' : 'text-muted'
   }`
 }
@@ -61,7 +61,7 @@ export function LoginScreen() {
 
   return (
     <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-22 pb-7">
-      <div className="flex size-16 items-center justify-center rounded-[20px] bg-hero">
+      <div className="flex size-16 items-center justify-center rounded-lg bg-hero">
         <svg
           width="34"
           height="34"
@@ -79,7 +79,7 @@ export function LoginScreen() {
         </svg>
       </div>
 
-      <h1 className="mt-5 mb-1.5 font-title text-[32px] leading-tight font-bold tracking-tight">
+      <h1 className="mt-5 mb-1.5 font-title text-[32px] leading-tight tracking-tight">
         MyEasyBudget
       </h1>
       <p className="text-muted">Le budget de la maison, partagé en temps réel.</p>
@@ -91,7 +91,7 @@ export function LoginScreen() {
         />
       ) : (
         <>
-          <div className="mt-7 flex gap-1 rounded-2xl bg-line p-1">
+          <div className="mt-7 flex gap-1 rounded-lg bg-line p-1">
             <button
               type="button"
               aria-pressed={mode === 'signIn'}
@@ -120,7 +120,7 @@ export function LoginScreen() {
                 placeholder="prenom@exemple.fr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+                className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
               />
             </label>
 
@@ -134,7 +134,7 @@ export function LoginScreen() {
                 placeholder="8 caractères minimum"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+                className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
               />
             </label>
 
@@ -162,7 +162,7 @@ export function LoginScreen() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 h-15 rounded-[20px] bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
+              className="mt-2 h-15 rounded-lg bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
             >
               {submitLabel}
             </button>

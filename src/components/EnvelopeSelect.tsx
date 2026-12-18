@@ -13,7 +13,7 @@ export function EnvelopeSelect({ envelopes, value, onChange }: EnvelopeSelectPro
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
       >
         <option value="">Aucune</option>
         {envelopes.map((envelope) => (

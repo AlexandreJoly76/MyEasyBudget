@@ -35,7 +35,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: ForgotPasswordFormP
 
   return (
     <div className="mt-7">
-      <h2 className="font-title text-xl font-bold">Mot de passe oublié</h2>
+      <h2 className="font-title text-xl">Mot de passe oublié</h2>
 
       {isSent ? (
         <p role="status" className="mt-3 font-medium text-brand">
@@ -57,7 +57,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: ForgotPasswordFormP
               placeholder="prenom@exemple.fr"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+              className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
             />
           </label>
 
@@ -70,7 +70,7 @@ export function ForgotPasswordForm({ initialEmail, onBack }: ForgotPasswordFormP
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 h-15 rounded-[20px] bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
+            className="mt-2 h-15 rounded-lg bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
           >
             {loading ? 'Patiente…' : 'Recevoir le lien'}
           </button>

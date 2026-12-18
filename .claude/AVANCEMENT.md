@@ -7,12 +7,17 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 41 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 42 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 19 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
-Prochaine étape : à choisir dans « À faire plus tard ».
+**Refonte visuelle en cours** (direction validée dans la maquette, page « Nouvelle direction » : vert
+actuel, Young Serif pour titres et montants, Onest pour le texte, coins de 8 px, enveloppe et tampon
+sur l'accueil). Plan : 42 polices et coins, 43 accueil, 44 enveloppes en cartes, 45 nouvelle dépense,
+46 finitions (bouton « + » jaune, titres).
+
+Prochaine étape : 43, l'accueil (enveloppe avec tampon, rappels regroupés).
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
 Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d'envoi de mails atteinte.
@@ -58,6 +63,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 39 | Icônes des enveloppes : Phosphor duotone, icône et couleur choisies par le gestionnaire, affichées dans les enveloppes, le formulaire et les dépenses |
 | 40 | Dépense sans enveloppe → « Divers », créée à 100 € si absente (`get_or_create_fallback_envelope`) |
 | 41 | Charges fixes : modifier, mettre en pause (hors calculs), rattacher à une enveloppe (rangement, hors jauge) |
+| 42 | Refonte, bases : polices Young Serif (titres, montants) et Onest, coins de 8 px partout |
 
 ## Provisoire
 
@@ -101,6 +107,7 @@ Rien de provisoire pour l'instant.
   `src/lib/envelopeStyle.ts` (repli « package » gris). Couleurs prises dans la palette Tailwind, écrites en entier.
 - Charge fixe rattachée à une enveloppe : rangement seulement, elle ne compte pas dans la jauge de
   l'enveloppe (sinon elle serait comptée deux fois dans le minimum économisable).
+- Young Serif n'a qu'une graisse : jamais `font-bold` avec `font-title`, sinon le navigateur fabrique un faux gras.
 - PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
   de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.

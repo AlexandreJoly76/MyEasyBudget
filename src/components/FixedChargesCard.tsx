@@ -127,9 +127,9 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const canSubmit = name.trim() !== '' && eurosToCents(amount) > 0 && !loading
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Charges fixes</h2>
-      <p className="mt-1 font-title text-3xl font-bold">{formatEuros(totalCents)}</p>
+      <p className="mt-1 font-title text-3xl">{formatEuros(totalCents)}</p>
 
       {fixedCharges.data.length === 0 && (
         <p className="mt-3 text-sm text-muted">Aucune charge fixe pour l'instant.</p>
@@ -191,7 +191,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
               placeholder="Loyer"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+              className="h-13 rounded-lg border border-line bg-background px-4 text-base"
             />
           </label>
 
@@ -204,7 +204,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
               placeholder="850"
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+              className="h-13 rounded-lg border border-line bg-background px-4 text-base"
             />
           </label>
 
@@ -213,7 +213,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
             <select
               value={debitDay}
               onChange={(e) => setDebitDay(Number(e.target.value))}
-              className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+              className="h-13 rounded-lg border border-line bg-background px-4 text-base"
             >
               {DAYS.map((day) => (
                 <option key={day} value={day}>
@@ -232,7 +232,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
           <button
             type="submit"
             disabled={!canSubmit}
-            className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+            className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
           >
             {loading ? 'Patiente…' : 'Ajouter la charge'}
           </button>

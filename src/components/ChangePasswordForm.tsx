@@ -61,7 +61,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5"
+      className="mt-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
     >
       <h2 className="font-semibold">Changer mon mot de passe</h2>
 
@@ -73,7 +73,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
           autoComplete="current-password"
           value={currentPassword}
           onChange={(e) => setCurrentPassword(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -87,7 +87,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
           placeholder="8 caractères minimum"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -99,7 +99,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
           autoComplete="new-password"
           value={confirmation}
           onChange={(e) => setConfirmation(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -121,7 +121,7 @@ export function ChangePasswordForm({ email }: { email: string }) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : 'Changer mon mot de passe'}
       </button>

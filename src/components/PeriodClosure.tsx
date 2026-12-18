@@ -103,7 +103,7 @@ export function PeriodClosure({
   const showForm = isManager && (!isClosed || isEditing)
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Fin de période</h2>
       <p className="text-sm text-muted">
         Du {formatShortDay(periodStart)} au {formatShortDay(periodEnd)}
@@ -130,7 +130,7 @@ export function PeriodClosure({
         <button
           type="button"
           onClick={() => setIsEditing(true)}
-          className="mt-3 h-12 w-full rounded-2xl border border-brand font-bold text-brand"
+          className="mt-3 h-12 w-full rounded-lg border border-brand font-bold text-brand"
         >
           Modifier cette clôture
         </button>
@@ -288,7 +288,7 @@ function ClosureForm({
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : 'Valider la clôture'}
       </button>
@@ -312,7 +312,7 @@ function AmountField({ label, value, onChange }: AmountFieldProps) {
         required
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
       />
     </label>
   )
@@ -332,7 +332,7 @@ function ChoiceButton({ label, isSelected, onClick }: ChoiceButtonProps) {
       type="button"
       aria-pressed={isSelected}
       onClick={onClick}
-      className={`h-11 rounded-xl border text-sm font-semibold hover:border-brand ${
+      className={`h-11 rounded-lg border text-sm font-semibold hover:border-brand ${
         isSelected ? 'border-brand bg-brand text-on-brand' : 'border-line bg-background'
       }`}
     >

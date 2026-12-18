@@ -110,7 +110,7 @@ export function EnvelopesCard({
   if (envelopes.data.length === 0 && !isManager) return null
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Enveloppes</h2>
 
       {envelopes.data.length === 0 && (

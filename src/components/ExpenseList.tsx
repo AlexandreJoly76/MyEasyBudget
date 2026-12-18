@@ -38,7 +38,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
   }
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-semibold">Dernières dépenses</h2>
         <Link to="/historique" className="py-2 text-sm font-bold text-brand">

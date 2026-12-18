@@ -65,7 +65,7 @@ export function SalaryReminder({
   return (
     <Link
       to="/foyer"
-      className="mt-4 flex min-h-14 flex-col justify-center rounded-2xl border-[1.5px] border-dashed border-brand bg-surface px-4 py-3"
+      className="mt-4 flex min-h-14 flex-col justify-center rounded-lg border-[1.5px] border-dashed border-brand bg-surface px-4 py-3"
     >
       <span className="font-bold">Confirme ton salaire</span>
       <span className="text-sm text-muted">{hint}</span>

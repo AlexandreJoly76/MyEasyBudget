@@ -27,11 +27,11 @@ export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) 
 
   return (
     <>
-      <h2 className="mt-6 font-title text-2xl font-bold">Mon profil</h2>
+      <h2 className="mt-6 font-title text-2xl">Mon profil</h2>
 
       <DisplayNameForm userId={userId} currentName={profile.data.display_name} />
 
-      <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+      <section className="mt-6 rounded-lg border border-line bg-surface p-5">
         <h2 className="font-semibold">Mon compte</h2>
         <dl className="mt-3 divide-y divide-line">
           <div className="flex justify-between gap-3 py-3">
@@ -102,7 +102,7 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-4 flex flex-col gap-3 rounded-3xl border border-line bg-surface p-5"
+      className="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
     >
       <label className="flex flex-col gap-1.5">
         <span className="font-semibold">Mon pseudo</span>
@@ -119,7 +119,7 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
             setName(e.target.value)
             setSaved(false)
           }}
-          className="mt-1 h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="mt-1 h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -137,7 +137,7 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : 'Enregistrer mon pseudo'}
       </button>

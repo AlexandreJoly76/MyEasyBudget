@@ -66,7 +66,7 @@ export function MembersCard({ householdId, userId, isMainManager }: MembersCardP
   }
 
   return (
-    <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">Membres du foyer</h2>
       {isMainManager && (
         <p className="mt-1 text-sm text-muted">

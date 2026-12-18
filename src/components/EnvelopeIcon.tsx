@@ -11,7 +11,7 @@ type EnvelopeIconProps = {
 export function EnvelopeIcon({ icon, color, size = 'normal' }: EnvelopeIconProps) {
   const choice = getEnvelopeIcon(icon)
 
-  let boxClasses = 'size-10 rounded-[13px]'
+  let boxClasses = 'size-10 rounded-[10px]'
   let iconSize = 24
   if (size === 'small') {
     boxClasses = 'size-8 rounded-[10px]'

@@ -15,7 +15,7 @@ export function ProfileButton({ userId }: { userId: string }) {
     <Link
       to="/profil"
       aria-label="Mon profil"
-      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-lg font-bold text-brand"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-lg text-brand"
     >
       {initial}
     </Link>

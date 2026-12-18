@@ -46,10 +46,10 @@ export function ConfirmDialog({
       aria-labelledby={titleId}
       onCancel={onCancel}
       onClick={handleClick}
-      className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-3xl bg-surface p-0 text-ink backdrop:bg-black/50"
+      className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-lg bg-surface p-0 text-ink backdrop:bg-black/50"
     >
       <div className="p-6">
-        <h2 id={titleId} className="font-title text-xl font-bold">
+        <h2 id={titleId} className="font-title text-xl">
           {title}
         </h2>
         <p className="mt-2 text-muted">{message}</p>
@@ -58,14 +58,14 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onCancel}
-            className="h-12 rounded-2xl border border-line bg-background font-semibold"
+            className="h-12 rounded-lg border border-line bg-background font-semibold"
           >
             Annuler
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="h-12 rounded-2xl bg-danger font-bold text-on-brand"
+            className="h-12 rounded-lg bg-danger font-bold text-on-brand"
           >
             {confirmLabel}
           </button>

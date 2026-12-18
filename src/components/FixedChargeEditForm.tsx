@@ -102,7 +102,7 @@ export function FixedChargeEditForm({
           maxLength={30}
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -114,7 +114,7 @@ export function FixedChargeEditForm({
           required
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -123,7 +123,7 @@ export function FixedChargeEditForm({
         <select
           value={debitDay}
           onChange={(e) => setDebitDay(Number(e.target.value))}
-          className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         >
           {DAYS.map((day) => (
             <option key={day} value={day}>
@@ -135,7 +135,7 @@ export function FixedChargeEditForm({
 
       <EnvelopeSelect envelopes={envelopes} value={envelopeId} onChange={setEnvelopeId} />
 
-      <label className="flex items-start gap-3 rounded-2xl bg-background p-3">
+      <label className="flex items-start gap-3 rounded-lg bg-background p-3">
         <input
           type="checkbox"
           checked={isPaused}
@@ -160,14 +160,14 @@ export function FixedChargeEditForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-12 rounded-2xl border border-line bg-background font-semibold"
+          className="h-12 rounded-lg border border-line bg-background font-semibold"
         >
           Annuler
         </button>
         <button
           type="submit"
           disabled={!canSubmit}
-          className="h-12 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+          className="h-12 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
         >
           {loading ? 'Patiente…' : 'Enregistrer'}
         </button>

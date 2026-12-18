@@ -100,7 +100,7 @@ export function ExpenseHistory({
 
   return (
     <>
-      <h2 className="mt-6 font-title text-2xl font-bold">Historique</h2>
+      <h2 className="mt-6 font-title text-2xl">Historique</h2>
 
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1.5">
@@ -108,7 +108,7 @@ export function ExpenseHistory({
           <select
             value={selectedPeriod.start}
             onChange={(e) => setPeriodStart(e.target.value)}
-            className="h-13 rounded-[14px] border border-line bg-surface px-4 text-base"
+            className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
           >
             {periods.map((period, index) => {
               let label = `Du ${formatShortDay(period.start)} au ${formatShortDay(period.end)}`
@@ -130,7 +130,7 @@ export function ExpenseHistory({
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-surface px-3 text-base"
+              className="h-13 rounded-lg border border-line bg-surface px-3 text-base"
             >
               <option value="">Toutes</option>
               {categories.data?.map((category) => (
@@ -146,7 +146,7 @@ export function ExpenseHistory({
             <select
               value={authorId}
               onChange={(e) => setAuthorId(e.target.value)}
-              className="h-13 rounded-[14px] border border-line bg-surface px-3 text-base"
+              className="h-13 rounded-lg border border-line bg-surface px-3 text-base"
             >
               <option value="">Tout le monde</option>
               {members.data?.map((member) => (
@@ -208,13 +208,13 @@ function ExpenseDays({ householdId, userId, isManager, expenses }: ExpenseDaysPr
     <>
       <p className="mt-6 flex items-baseline justify-between gap-3">
         <span className="text-muted">{expenseCountLabel}</span>
-        <span className="font-title text-2xl font-bold">{formatEuros(totalCents)}</span>
+        <span className="font-title text-2xl">{formatEuros(totalCents)}</span>
       </p>
 
       {groupExpensesByDay(expenses).map((expenseDay) => (
         <section
           key={expenseDay.day}
-          className="mt-4 rounded-3xl border border-line bg-surface p-5"
+          className="mt-4 rounded-lg border border-line bg-surface p-5"
         >
           <h3 className="flex justify-between gap-3 font-semibold">
             <span>{formatDayWithWeekday(expenseDay.day)}</span>

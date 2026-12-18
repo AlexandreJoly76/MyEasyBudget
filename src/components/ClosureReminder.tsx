@@ -36,7 +36,7 @@ export function ClosureReminder({ householdId, pastPeriods }: ClosureReminderPro
   return (
     <Link
       to="/cloture"
-      className="mt-4 flex min-h-14 flex-col justify-center rounded-2xl border border-warning bg-warning-soft px-4 py-3"
+      className="mt-4 flex min-h-14 flex-col justify-center rounded-lg border border-warning bg-warning-soft px-4 py-3"
     >
       <span className="font-bold">{title}</span>
       <span className="text-sm">Fais le bilan et mets de côté ce qui reste</span>

@@ -104,7 +104,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
   return (
     <>
-      <section className="mt-4 rounded-[28px] bg-hero p-6 text-on-hero">
+      <section className="mt-4 rounded-lg bg-hero p-6 text-on-hero">
         <p className="text-[15px] font-semibold text-hero-muted">Épargne du foyer</p>
         <p className="mt-4 flex items-baseline gap-2 font-title">
           <span className="text-5xl font-bold tracking-tight">
@@ -116,7 +116,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
       <Link
         to="/cloture"
-        className="mt-4 flex min-h-14 flex-col justify-center rounded-2xl border border-line bg-surface px-4 py-3"
+        className="mt-4 flex min-h-14 flex-col justify-center rounded-lg border border-line bg-surface px-4 py-3"
       >
         <span className="font-bold">Clôturer ou modifier une période ›</span>
         <span className="text-sm text-muted">
@@ -124,7 +124,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
         </span>
       </Link>
 
-      <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+      <section className="mt-6 rounded-lg border border-line bg-surface p-5">
         <h2 className="font-semibold">Historique</h2>
 
         {history.length === 0 && (
@@ -181,7 +181,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
       </section>
 
       {isManager && (
-        <section className="mt-6 rounded-3xl border border-line bg-surface p-5">
+        <section className="mt-6 rounded-lg border border-line bg-surface p-5">
           <h2 className="font-semibold">Retirer de l'épargne</h2>
           <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
             <label className="flex flex-col gap-1.5">
@@ -193,7 +193,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
                 placeholder="Réparation voiture"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
-                className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+                className="h-13 rounded-lg border border-line bg-background px-4 text-base"
               />
             </label>
 
@@ -206,7 +206,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
                 placeholder="300"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
+                className="h-13 rounded-lg border border-line bg-background px-4 text-base"
               />
             </label>
 
@@ -219,7 +219,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
             <button
               type="submit"
               disabled={!canSubmit}
-              className="h-13 rounded-2xl bg-brand font-bold text-on-brand disabled:opacity-60"
+              className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
             >
               {loading ? 'Patiente…' : 'Retirer'}
             </button>

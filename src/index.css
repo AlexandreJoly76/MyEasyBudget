@@ -1,6 +1,6 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/onest';
+@import '@fontsource/young-serif';
 
 /* 1. Les couleurs de MyEasyBudget en mode clair (reprises de la maquette) */
 :root {
@@ -58,8 +58,9 @@
   --color-warning-soft: var(--c-warning-soft);
   --color-danger: var(--c-danger);
 
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --font-title: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Onest Variable', system-ui, sans-serif;
+  /* Young Serif n'existe qu'en une seule graisse : pas de font-bold avec font-title */
+  --font-title: 'Young Serif', Georgia, serif;
 }
 
 /* 4. Le style de base de toute la page */

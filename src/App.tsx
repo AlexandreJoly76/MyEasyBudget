@@ -105,7 +105,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
               {period.daysLeft}{' '}
               {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
             </p>
-            <h1 className="font-title text-3xl font-bold tracking-tight">
+            <h1 className="font-title text-3xl tracking-tight">
               {membership.data.household.name}
             </h1>
           </div>
