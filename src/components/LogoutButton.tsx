@@ -5,7 +5,7 @@ export function LogoutButton() {
     <button
       type="button"
       onClick={() => supabase.auth.signOut()}
-      className="mt-2 text-sm font-bold text-brand"
+      className="py-2 text-[15px] font-semibold text-muted"
     >
       Se déconnecter
     </button>

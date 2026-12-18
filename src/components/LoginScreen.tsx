@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import { HouseIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { ForgotPasswordForm } from './ForgotPasswordForm'
 
@@ -60,29 +61,43 @@ export function LoginScreen() {
   }
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-md flex-col px-6 pt-22 pb-7">
-      <div className="flex size-16 items-center justify-center rounded-lg bg-hero">
+    <main className="mx-auto flex min-h-svh max-w-md flex-col px-5 pt-16 pb-7">
+      {/* La grande enveloppe d'accueil, avec son timbre en pointillés */}
+      <section className="relative h-50 overflow-hidden rounded-lg bg-hero text-on-hero">
         <svg
-          width="34"
-          height="34"
-          viewBox="0 0 24 24"
+          viewBox="0 0 350 200"
+          preserveAspectRatio="none"
           fill="none"
-          stroke="white"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          stroke="currentColor"
           aria-hidden="true"
+          className="absolute inset-0 size-full"
         >
-          <path d="M12 21v-9" />
-          <path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z" />
-          <path d="M12 15c0-3-2.5-5-6-5 0 3 2.5 5 6 5z" />
+          <path
+            d="M0 0 175 112 350 0"
+            strokeOpacity=".2"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            d="M0 200 140 92M350 200 210 92"
+            strokeOpacity=".1"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
         </svg>
-      </div>
-
-      <h1 className="mt-5 mb-1.5 font-title text-[32px] leading-tight tracking-tight">
-        MyEasyBudget
-      </h1>
-      <p className="text-muted">Le budget de la maison, partagé en temps réel.</p>
+        <div
+          aria-hidden="true"
+          className="absolute top-4 right-4 flex h-18 w-15 rotate-4 items-center justify-center rounded border-2 border-dashed border-stamp text-stamp"
+        >
+          <HouseIcon size={30} />
+        </div>
+        <div className="absolute bottom-5 left-5.5">
+          <h1 className="font-title text-[32px] leading-tight">MyEasyBudget</h1>
+          <p className="mt-1.5 text-[15px] text-hero-muted">
+            Le budget de la maison, à plusieurs.
+          </p>
+        </div>
+      </section>
 
       {isForgotPassword ? (
         <ForgotPasswordForm
@@ -91,7 +106,7 @@ export function LoginScreen() {
         />
       ) : (
         <>
-          <div className="mt-7 flex gap-1 rounded-lg bg-line p-1">
+          <div className="mt-6 flex gap-1 rounded-lg bg-line p-1">
             <button
               type="button"
               aria-pressed={mode === 'signIn'}
@@ -112,7 +127,7 @@ export function LoginScreen() {
 
           <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3.5">
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">Email</span>
+              <span className="text-[15px] font-semibold text-muted">Adresse mail</span>
               <input
                 type="email"
                 required
@@ -125,7 +140,7 @@ export function LoginScreen() {
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">Mot de passe</span>
+              <span className="text-[15px] font-semibold text-muted">Mot de passe</span>
               <input
                 type="password"
                 required
@@ -142,7 +157,7 @@ export function LoginScreen() {
               <button
                 type="button"
                 onClick={() => setIsForgotPassword(true)}
-                className="self-start py-1 text-sm font-bold text-brand"
+                className="self-start py-1 text-[15px] font-semibold text-brand"
               >
                 Mot de passe oublié ?
               </button>
@@ -162,7 +177,7 @@ export function LoginScreen() {
             <button
               type="submit"
               disabled={loading}
-              className="mt-2 h-15 rounded-lg bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
+              className="mt-2 h-13.5 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
             >
               {submitLabel}
             </button>
@@ -170,22 +185,7 @@ export function LoginScreen() {
         </>
       )}
 
-      <p className="mt-auto flex items-center gap-2 pt-6 text-[13px] text-muted">
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-          className="shrink-0"
-        >
-          <rect x="5" y="11" width="14" height="10" rx="2" />
-          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-        </svg>
+      <p className="mt-auto pt-6 text-center text-sm text-muted">
         Tes données ne sont visibles que par les membres de ton foyer.
       </p>
     </main>

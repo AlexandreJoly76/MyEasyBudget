@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 53 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 54 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 19 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -20,9 +20,8 @@ sur l'accueil). Plan : 42 polices et coins, 43 accueil, 44 enveloppes en cartes,
 La refonte visuelle (étapes 42 à 46) est terminée.
 
 Maquette « Nouvelle direction » validée le 18 déc. 2026 pour les 13 écrans (canevas, page « Nouvelle direction »).
-Restent à coder, un écran par étape (49 à 53 faits) :
-54 Connexion et Rejoindre.
-Prochaine étape : 54, la Connexion et Rejoindre.
+Les 13 écrans sont codés comme sur la maquette (étapes 47 à 54) : la refonte « Nouvelle direction » est terminée.
+Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
 Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d'envoi de mails atteinte.
@@ -80,6 +79,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 51 | Clôtures de la maquette : périodes dans une carte avec tampon (`ClosedStamp`), carnet de chiffres (`LedgerField`), enveloppe verte avec Tout / La moitié / Rien, bouton jaune qui annonce le montant |
 | 52 | Foyer de la maquette : salaire confirmé en deux boutons (« c'est ça » / « Autre montant »), cases de calendrier des charges (`DebitDayTile`), ligne touchée pour modifier, « Nouvelle charge » en pointillés, initiales des membres, code d'invitation encadré |
 | 53 | Profil de la maquette : initiale en grand, carte du pseudo avec bouton en contour, « Changer mon mot de passe » qui déplie le formulaire, déconnexion en bouton rouge, rond de profil caché sur `/profil` |
+| 54 | Connexion et Rejoindre de la maquette : grande enveloppe avec timbre, carte du code avec rabat, « ou » entre deux traits, « Créer le foyer » en contour, déconnexion discrète |
 
 ## Provisoire
 
@@ -102,6 +102,11 @@ Rien de provisoire pour l'instant.
 - Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
   par heure, et seulement aux membres de l'équipe Supabase.
+- Foyer, écart avec la maquette : la carte du revenu n'affiche pas « À confirmer » pour un membre
+  sans salaire (il faudrait lire aussi la liste des membres).
+- Clôture, écart avec la maquette : le montant épargné part de « Rien » et pas de « Tout », pour éviter
+  d'épargner par accident.
+- Maquette : dessiner les écrans de modification (enveloppe, charge fixe).
 - Types Supabase générés.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
