@@ -1,6 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { budgetTextToCents, describeEnvelopeError } from '../lib/envelope'
+import { EnvelopeStylePicker } from './EnvelopeStylePicker'
 
 type NewEnvelopeFormProps = {
   householdId: string
@@ -12,6 +13,8 @@ type NewEnvelopeFormProps = {
 export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps) {
   const [name, setName] = useState('')
   const [budget, setBudget] = useState('')
+  const [icon, setIcon] = useState('package')
+  const [color, setColor] = useState('green')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -28,6 +31,8 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
       household_id: householdId,
       name: name.trim(),
       budget_cents: budgetCents,
+      icon,
+      color,
     })
 
     setLoading(false)
@@ -38,6 +43,8 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
     }
     setName('')
     setBudget('')
+    setIcon('package')
+    setColor('green')
     await onCreated()
   }
 
@@ -69,6 +76,13 @@ export function NewEnvelopeForm({ householdId, onCreated }: NewEnvelopeFormProps
           className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
         />
       </label>
+
+      <EnvelopeStylePicker
+        icon={icon}
+        color={color}
+        onIconChange={setIcon}
+        onColorChange={setColor}
+      />
 
       {error && (
         <p role="alert" className="text-sm font-medium text-danger">

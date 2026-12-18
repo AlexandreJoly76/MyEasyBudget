@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 38 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 16 migrations sont appliquées sur Supabase.
+Les étapes 1 à 39 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 17 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -52,6 +52,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 36 | Codes d'invitation à usage unique (`used_by`, `used_at`, `update … returning` dans `join_household`) |
 | 37 | Rôle co-gestionnaire : mêmes droits que le gestionnaire sauf changer les rôles (`set_member_role`), carte « Membres du foyer » |
 | 38 | Temps réel : 8 tables publiées, `useRealtimeRefresh` recharge l'affichage à chaque changement (testé : rôle appliqué instantanément) |
+| 39 | Icônes des enveloppes : Phosphor duotone, icône et couleur choisies par le gestionnaire, affichées dans les enveloppes, le formulaire et les dépenses |
 
 ## Provisoire
 
@@ -94,6 +95,8 @@ Rien de provisoire pour l'instant.
   canvas (pas de SVG source : le texte dépend de la police). Le favicon reste la pousse seule.
 - Rôles : `is_manager()` signifie « peut gérer le foyer » (gestionnaire ou co-gestionnaire). Les actions
   réservées au seul gestionnaire (changer les rôles, plus tard supprimer le foyer) vérifient `role = 'manager'`.
+- Icônes des enveloppes : la base stocke un nom (`icon`, `color`), l'appli le traduit via
+  `src/lib/envelopeStyle.ts` (repli « package » gris). Couleurs prises dans la palette Tailwind, écrites en entier.
 - PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
   de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.

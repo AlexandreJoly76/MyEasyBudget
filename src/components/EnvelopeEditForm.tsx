@@ -3,9 +3,16 @@ import { supabase } from '../lib/supabase'
 import { centsToEurosText } from '../lib/money'
 import { budgetTextToCents, describeEnvelopeError } from '../lib/envelope'
 import { ConfirmDialog } from './ConfirmDialog'
+import { EnvelopeStylePicker } from './EnvelopeStylePicker'
 
 type EnvelopeEditFormProps = {
-  envelope: { id: string; name: string; budgetCents: number | null }
+  envelope: {
+    id: string
+    name: string
+    budgetCents: number | null
+    icon: string
+    color: string
+  }
   /** Appelée une fois l'enveloppe enregistrée ou supprimée */
   onChanged: () => Promise<void>
   onCancel: () => void
@@ -21,6 +28,8 @@ export function EnvelopeEditForm({
   const [budget, setBudget] = useState(
     envelope.budgetCents === null ? '' : centsToEurosText(envelope.budgetCents),
   )
+  const [icon, setIcon] = useState(envelope.icon)
+  const [color, setColor] = useState(envelope.color)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
@@ -36,7 +45,7 @@ export function EnvelopeEditForm({
 
     const { error } = await supabase
       .from('categories')
-      .update({ name: name.trim(), budget_cents: budgetCents })
+      .update({ name: name.trim(), budget_cents: budgetCents, icon, color })
       .eq('id', envelope.id)
 
     setLoading(false)
@@ -85,6 +94,13 @@ export function EnvelopeEditForm({
           className="h-13 rounded-[14px] border border-line bg-background px-4 text-base"
         />
       </label>
+
+      <EnvelopeStylePicker
+        icon={icon}
+        color={color}
+        onIconChange={setIcon}
+        onColorChange={setColor}
+      />
 
       {error && (
         <p role="alert" className="text-sm font-medium text-danger">

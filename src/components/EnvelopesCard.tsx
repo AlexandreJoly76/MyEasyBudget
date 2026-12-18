@@ -5,12 +5,15 @@ import { formatEuros } from '../lib/money'
 import { getEnvelopeStatus } from '../lib/envelope'
 import { EnvelopeEditForm } from './EnvelopeEditForm'
 import { NewEnvelopeForm } from './NewEnvelopeForm'
+import { EnvelopeIcon } from './EnvelopeIcon'
 
 type Envelope = {
   id: string
   name: string
   budgetCents: number | null
   spentCents: number
+  icon: string
+  color: string
 }
 
 type EnvelopesCardProps = {
@@ -36,7 +39,7 @@ export function EnvelopesCard({
       const [categories, expenses] = await Promise.all([
         supabase
           .from('categories')
-          .select('id, name, budget_cents')
+          .select('id, name, budget_cents, icon, color')
           .eq('household_id', householdId)
           .order('name'),
         supabase
@@ -62,6 +65,8 @@ export function EnvelopesCard({
           name: category.name,
           budgetCents: category.budget_cents,
           spentCents,
+          icon: category.icon,
+          color: category.color,
         }
       })
     },
@@ -113,32 +118,35 @@ export function EnvelopesCard({
           }
 
           return (
-            <li key={envelope.id}>
-              <div className="flex justify-between gap-3">
-                <span className="font-medium">{envelope.name}</span>
-                <span className="text-sm text-muted">
-                  {formatEuros(envelope.spentCents)}
-                  {envelope.budgetCents !== null &&
-                    ` / ${formatEuros(envelope.budgetCents)}`}
-                </span>
+            <li key={envelope.id} className="flex gap-3">
+              <EnvelopeIcon icon={envelope.icon} color={envelope.color} />
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-3">
+                  <span className="font-medium">{envelope.name}</span>
+                  <span className="text-sm text-muted">
+                    {formatEuros(envelope.spentCents)}
+                    {envelope.budgetCents !== null &&
+                      ` / ${formatEuros(envelope.budgetCents)}`}
+                  </span>
+                </div>
+                {envelope.budgetCents === null ? (
+                  <p className="text-sm text-muted">Pas de budget</p>
+                ) : (
+                  <Gauge
+                    spentCents={envelope.spentCents}
+                    budgetCents={envelope.budgetCents}
+                  />
+                )}
+                {isManager && (
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(envelope.id)}
+                    className="py-2 text-sm font-semibold text-brand"
+                  >
+                    Modifier
+                  </button>
+                )}
               </div>
-              {envelope.budgetCents === null ? (
-                <p className="text-sm text-muted">Pas de budget</p>
-              ) : (
-                <Gauge
-                  spentCents={envelope.spentCents}
-                  budgetCents={envelope.budgetCents}
-                />
-              )}
-              {isManager && (
-                <button
-                  type="button"
-                  onClick={() => setEditingId(envelope.id)}
-                  className="py-2 text-sm font-semibold text-brand"
-                >
-                  Modifier
-                </button>
-              )}
             </li>
           )
         })}

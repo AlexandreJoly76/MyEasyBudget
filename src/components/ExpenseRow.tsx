@@ -5,6 +5,7 @@ import { formatEuros } from '../lib/money'
 import { formatDayWithWeekday } from '../lib/day'
 import { ExpenseEditForm } from './ExpenseEditForm'
 import { ConfirmDialog } from './ConfirmDialog'
+import { EnvelopeIcon } from './EnvelopeIcon'
 
 export type Expense = {
   id: string
@@ -13,13 +14,13 @@ export type Expense = {
   note: string | null
   spent_on: string
   created_by: string | null
-  category: { name: string }
+  category: { name: string; icon: string; color: string }
   author: { display_name: string } | null
 }
 
 /** Les colonnes à lire pour afficher une dépense avec ExpenseRow */
 export const EXPENSE_COLUMNS =
-  'id, category_id, amount_cents, note, spent_on, created_by, category:categories(name), author:profiles(display_name)'
+  'id, category_id, amount_cents, note, spent_on, created_by, category:categories(name, icon, color), author:profiles(display_name)'
 
 type ExpenseRowProps = {
   householdId: string
@@ -84,7 +85,8 @@ export function ExpenseRow({
   return (
     <li className="py-3">
       <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
+        <EnvelopeIcon icon={expense.category.icon} color={expense.category.color} />
+        <div className="min-w-0 flex-1">
           <p className="font-semibold">{expense.category.name}</p>
           <p className="text-sm text-muted">
             {showDay && `${formatDayWithWeekday(expense.spent_on)} · `}

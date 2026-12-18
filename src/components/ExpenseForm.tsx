@@ -3,14 +3,16 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 import { toLocalIsoDay } from '../lib/day'
+import { EnvelopeIcon } from './EnvelopeIcon'
 
+// Les enveloppes proposées au gestionnaire, avec leur icône et leur couleur
 const DEFAULT_CATEGORIES = [
-  'Courses',
-  'Transport',
-  'Santé',
-  'Loisirs',
-  'Maison',
-  'Divers',
+  { name: 'Courses', icon: 'shopping-cart', color: 'amber' },
+  { name: 'Transport', icon: 'car', color: 'blue' },
+  { name: 'Santé', icon: 'heartbeat', color: 'pink' },
+  { name: 'Loisirs', icon: 'popcorn', color: 'violet' },
+  { name: 'Maison', icon: 'house', color: 'green' },
+  { name: 'Divers', icon: 'package', color: 'gray' },
 ]
 
 type ExpenseFormProps = {
@@ -30,11 +32,13 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   const [success, setSuccess] = useState('')
 
   const categories = useQuery({
-    queryKey: ['categories', householdId],
+    // 'icons' à la fin : d'autres écrans lisent ['categories', householdId]
+    // sans les colonnes icon et color, il ne faut pas mélanger les deux
+    queryKey: ['categories', householdId, 'icons'],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('categories')
-        .select('id, name')
+        .select('id, name, icon, color')
         .eq('household_id', householdId)
         .order('name')
       if (error) throw error
@@ -48,9 +52,12 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   async function addDefaultCategories() {
     setError('')
 
-    const { error } = await supabase
-      .from('categories')
-      .insert(DEFAULT_CATEGORIES.map((name) => ({ name, household_id: householdId })))
+    const { error } = await supabase.from('categories').insert(
+      DEFAULT_CATEGORIES.map((category) => ({
+        ...category,
+        household_id: householdId,
+      })),
+    )
 
     if (error) {
       setError(error.message)
@@ -133,11 +140,14 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
             type="button"
             aria-pressed={category.id === categoryId}
             onClick={() => setCategoryId(category.id)}
-            className={`h-13 rounded-2xl border border-line text-sm font-semibold ${
-              category.id === categoryId ? 'bg-brand text-on-brand' : 'bg-background'
+            className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 px-1 py-2.5 text-sm font-semibold ${
+              category.id === categoryId
+                ? 'border-brand bg-brand-soft'
+                : 'border-line bg-background'
             }`}
           >
-            {category.name}
+            <EnvelopeIcon icon={category.icon} color={category.color} size="small" />
+            <span className="max-w-full truncate">{category.name}</span>
           </button>
         ))}
       </div>
