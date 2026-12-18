@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 import { toLocalIsoDay } from '../lib/day'
+import { describeRemainingAfterExpense } from '../lib/envelope'
+import { getEnvelopeColorClasses } from '../lib/envelopeStyle'
 import { EnvelopeIcon } from './EnvelopeIcon'
 
 // Les enveloppes proposées au gestionnaire, avec leur icône et leur couleur
@@ -15,12 +17,28 @@ const DEFAULT_CATEGORIES = [
   { name: 'Divers', icon: 'package', color: 'gray' },
 ]
 
+type Category = {
+  id: string
+  name: string
+  budget_cents: number | null
+  icon: string
+  color: string
+}
+
 type ExpenseFormProps = {
   householdId: string
   isManager: boolean
+  /** La période en cours : pour dire ce qu'il restera dans l'enveloppe choisie */
+  periodStart: string
+  periodEnd: string
 }
 
-export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
+export function ExpenseForm({
+  householdId,
+  isManager,
+  periodStart,
+  periodEnd,
+}: ExpenseFormProps) {
   const queryClient = useQueryClient()
   const [amount, setAmount] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -39,11 +57,35 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('categories')
-        .select('id, name, icon, color')
+        .select('id, name, budget_cents, icon, color')
         .eq('household_id', householdId)
         .order('name')
+        .overrideTypes<Category[], { merge: false }>()
       if (error) throw error
       return data
+    },
+  })
+
+  // Ce qui a déjà été dépensé dans l'enveloppe choisie, sur la période en cours.
+  // La clé commence par 'expenses' : elle est rechargée après chaque nouvelle dépense.
+  const spentInCategory = useQuery({
+    queryKey: ['expenses', householdId, 'category-total', categoryId, periodStart],
+    // Rien à lire tant qu'aucune enveloppe n'est choisie
+    enabled: categoryId !== '',
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('expenses')
+        .select('amount_cents')
+        .eq('category_id', categoryId)
+        .gte('spent_on', periodStart)
+        .lte('spent_on', periodEnd)
+      if (error) throw error
+
+      let totalCents = 0
+      for (const expense of data) {
+        totalCents += expense.amount_cents
+      }
+      return totalCents
     },
   })
 
@@ -126,25 +168,60 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
 
   if (categories.isPending) return null
 
-  return (
-    <form
-      onSubmit={handleSubmit}
-      className="mt-6 flex flex-col gap-4 rounded-lg border border-line bg-surface p-5"
-    >
-      <h2 className="font-semibold">Nouvelle dépense</h2>
+  // La phrase « Il restera … dans Courses », quand on connaît tout ce qu'il faut
+  const selectedCategory = categories.data?.find((category) => category.id === categoryId)
+  let remaining = null
+  if (selectedCategory && spentInCategory.data !== undefined) {
+    remaining = describeRemainingAfterExpense(
+      selectedCategory.name,
+      selectedCategory.budget_cents,
+      spentInCategory.data,
+      amountCents,
+    )
+  }
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Montant en euros</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          required
-          placeholder="24,50"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          className="h-15 rounded-lg border border-line bg-background text-center font-title text-3xl"
-        />
+  let submitLabel = 'Ajouter la dépense'
+  if (loading) {
+    submitLabel = 'Patiente…'
+  } else if (amountCents > 0) {
+    submitLabel = `Ajouter ${formatEuros(amountCents)}`
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+      <h2 className="font-title text-2xl">Nouvelle dépense</h2>
+
+      {/* Le montant, écrit en très grand, comme sur un ticket de caisse */}
+      <label className="flex flex-col gap-1 border-b border-line pb-3">
+        <span className="text-sm font-semibold text-muted">Montant</span>
+        <span className="flex items-baseline gap-2">
+          <input
+            type="text"
+            inputMode="decimal"
+            required
+            placeholder="0,00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            className="w-full min-w-0 bg-transparent font-title text-6xl placeholder:text-line"
+          />
+          <span aria-hidden="true" className="font-title text-4xl text-muted">
+            €
+          </span>
+        </span>
       </label>
+
+      {remaining && (
+        <p
+          role="status"
+          className={`-mt-2 text-sm ${remaining.isOver ? 'font-semibold text-danger' : 'text-muted'}`}
+        >
+          {remaining.message}
+        </p>
+      )}
+
+      <p id="envelope-label" className="-mb-2 text-sm font-semibold text-muted">
+        Enveloppe
+      </p>
 
       {categories.data?.length === 0 && !isManager && (
         <p className="text-sm text-muted">
@@ -164,17 +241,20 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
         </button>
       )}
 
-      <div className="grid grid-cols-3 gap-2">
+      <div
+        role="group"
+        aria-labelledby="envelope-label"
+        className="grid grid-cols-3 gap-2"
+      >
         {categories.data?.map((category) => (
           <button
             key={category.id}
             type="button"
             aria-pressed={category.id === categoryId}
             onClick={() => setCategoryId(category.id)}
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border-2 px-1 py-2.5 text-sm font-semibold ${
-              category.id === categoryId
-                ? 'border-brand bg-brand-soft'
-                : 'border-line bg-background'
+            // Chaque pastille prend la couleur de son enveloppe ; la choisie est entourée
+            className={`flex flex-col items-center justify-center gap-1.5 rounded-lg px-1 py-3 text-sm font-semibold ${getEnvelopeColorClasses(category.color)} ${
+              category.id === categoryId ? 'ring-2 ring-current ring-inset' : ''
             }`}
           >
             <EnvelopeIcon icon={category.icon} color={category.color} size="small" />
@@ -184,33 +264,41 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
       </div>
 
       {categoryId === '' && (
-        <p className="text-center text-[13px] text-muted">
+        <p className="-mt-2 text-sm text-muted">
           Sans enveloppe choisie, la dépense ira dans Divers.
         </p>
       )}
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Date</span>
+        <span className="text-sm font-semibold text-muted">Note</span>
+        <input
+          type="text"
+          maxLength={100}
+          placeholder="Facultatif, par exemple Lidl"
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
+        />
+      </label>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-sm font-semibold text-muted">Date</span>
         <input
           type="date"
           required
           max={today}
           value={spentOn}
           onChange={(e) => setSpentOn(e.target.value)}
-          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
         />
       </label>
 
-      <input
-        type="text"
-        aria-label="Note"
-        maxLength={100}
-        placeholder="Note (facultatif)"
-        value={note}
-        onChange={(e) => setNote(e.target.value)}
-        className="h-13 rounded-lg border border-line bg-background px-4 text-base"
-      />
-
+      {spentInCategory.isError && (
+        <p role="alert" className="text-sm font-medium text-danger">
+          Impossible de calculer ce qui reste dans l'enveloppe :{' '}
+          {spentInCategory.error.message}
+        </p>
+      )}
       {categories.isError && (
         <p role="alert" className="text-sm font-medium text-danger">
           Impossible de charger les enveloppes : {categories.error.message}
@@ -232,7 +320,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
         disabled={!canSubmit}
         className="h-15 rounded-lg bg-brand text-lg font-bold text-on-brand disabled:opacity-60"
       >
-        {loading ? 'Patiente…' : 'Ajouter la dépense'}
+        {submitLabel}
       </button>
     </form>
   )

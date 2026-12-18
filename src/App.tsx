@@ -161,7 +161,14 @@ function AuthenticatedApp({ session }: { session: Session }) {
           />
           <Route
             path="/ajouter"
-            element={<ExpenseForm householdId={householdId} isManager={isManager} />}
+            element={
+              <ExpenseForm
+                householdId={householdId}
+                isManager={isManager}
+                periodStart={period.start}
+                periodEnd={period.end}
+              />
+            }
           />
           <Route
             path="/enveloppes"
