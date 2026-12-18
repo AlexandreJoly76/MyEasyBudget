@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 52 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 53 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 19 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -20,9 +20,9 @@ sur l'accueil). Plan : 42 polices et coins, 43 accueil, 44 enveloppes en cartes,
 La refonte visuelle (étapes 42 à 46) est terminée.
 
 Maquette « Nouvelle direction » validée le 18 déc. 2026 pour les 13 écrans (canevas, page « Nouvelle direction »).
-Restent à coder, un écran par étape (49 à 52 faits) :
-53 Profil (mot de passe derrière une ligne), 54 Connexion et Rejoindre.
-Prochaine étape : 53, le Profil.
+Restent à coder, un écran par étape (49 à 53 faits) :
+54 Connexion et Rejoindre.
+Prochaine étape : 54, la Connexion et Rejoindre.
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
 Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d'envoi de mails atteinte.
@@ -79,6 +79,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 50 | Épargne de la maquette : enveloppe scellée avec cachet, lien vers les clôtures, mouvements fléchés (`SavingsMovementRow`), formulaire de retrait avec phrase d'aide |
 | 51 | Clôtures de la maquette : périodes dans une carte avec tampon (`ClosedStamp`), carnet de chiffres (`LedgerField`), enveloppe verte avec Tout / La moitié / Rien, bouton jaune qui annonce le montant |
 | 52 | Foyer de la maquette : salaire confirmé en deux boutons (« c'est ça » / « Autre montant »), cases de calendrier des charges (`DebitDayTile`), ligne touchée pour modifier, « Nouvelle charge » en pointillés, initiales des membres, code d'invitation encadré |
+| 53 | Profil de la maquette : initiale en grand, carte du pseudo avec bouton en contour, « Changer mon mot de passe » qui déplie le formulaire, déconnexion en bouton rouge, rond de profil caché sur `/profil` |
 
 ## Provisoire
 

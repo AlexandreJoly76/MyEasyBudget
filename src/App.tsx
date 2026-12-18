@@ -111,7 +111,10 @@ function AuthenticatedApp({ session }: { session: Session }) {
             </h1>
           </div>
           {/* Pas de bouton profil pendant la saisie d'une dépense, comme sur la maquette */}
-          {location.pathname !== '/ajouter' && <ProfileButton userId={session.user.id} />}
+          {/* Pas de rond de profil sur la saisie d'une dépense, ni sur le profil lui-même */}
+          {location.pathname !== '/ajouter' && location.pathname !== '/profil' && (
+            <ProfileButton userId={session.user.id} />
+          )}
         </div>
 
         <Routes>

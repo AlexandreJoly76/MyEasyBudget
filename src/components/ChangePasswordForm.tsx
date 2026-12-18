@@ -61,10 +61,8 @@ export function ChangePasswordForm({ email }: { email: string }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+      className="mt-3.5 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
     >
-      <h2 className="font-semibold">Changer mon mot de passe</h2>
-
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">Mot de passe actuel</span>
         <input

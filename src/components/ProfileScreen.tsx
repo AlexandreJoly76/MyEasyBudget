@@ -1,10 +1,10 @@
 import { useState, type SubmitEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { CaretRightIcon, KeyIcon, SignOutIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../hooks/useProfile'
 import { DISPLAY_NAME_MAX_LENGTH, cleanDisplayName } from '../lib/profile'
 import { ChangePasswordForm } from './ChangePasswordForm'
-import { LogoutButton } from './LogoutButton'
 
 type ProfileScreenProps = {
   userId: string
@@ -14,6 +14,8 @@ type ProfileScreenProps = {
 
 export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) {
   const profile = useProfile(userId)
+  // Le formulaire de mot de passe reste rangé tant qu'on ne le demande pas
+  const [isChangingPassword, setIsChangingPassword] = useState(false)
 
   if (profile.isPending) return null
 
@@ -25,29 +27,56 @@ export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) 
     )
   }
 
+  const displayName = profile.data.display_name
+
   return (
     <>
-      <DisplayNameForm userId={userId} currentName={profile.data.display_name} />
-
-      <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-        <h2 className="font-semibold">Mon compte</h2>
-        <dl className="mt-3 divide-y divide-line">
-          <div className="flex justify-between gap-3 py-3">
-            <dt className="text-muted">Adresse mail</dt>
-            <dd className="truncate font-medium">{email}</dd>
-          </div>
-          <div className="flex justify-between gap-3 py-3">
-            <dt className="text-muted">Rôle dans le foyer</dt>
-            <dd className="font-medium">{roleLabel}</dd>
-          </div>
-        </dl>
+      <section className="mt-1 flex items-center gap-4">
+        <span
+          aria-hidden="true"
+          className="flex size-18 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-[34px] text-brand"
+        >
+          {displayName.charAt(0).toUpperCase()}
+        </span>
+        <div>
+          <p className="text-lg font-semibold">{displayName}</p>
+          <p className="text-muted first-letter:uppercase">{roleLabel} du foyer</p>
+        </div>
       </section>
 
-      <ChangePasswordForm email={email} />
+      <DisplayNameForm userId={userId} currentName={displayName} />
 
-      <div className="mt-6 text-center">
-        <LogoutButton />
-      </div>
+      <h2 className="mt-6 mb-1.5 font-title text-[22px]">Mon compte</h2>
+      <section className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
+        <div className="flex justify-between gap-3 py-3">
+          <span className="text-muted">Adresse mail</span>
+          <span className="truncate font-semibold">{email}</span>
+        </div>
+        <button
+          type="button"
+          aria-expanded={isChangingPassword}
+          onClick={() => setIsChangingPassword(!isChangingPassword)}
+          className="flex w-full items-center gap-3 py-3.5 text-left"
+        >
+          <KeyIcon size={20} className="text-brand" />
+          <span className="flex-1 font-semibold">Changer mon mot de passe</span>
+          <CaretRightIcon
+            size={18}
+            className={`text-muted ${isChangingPassword ? 'rotate-90' : ''}`}
+          />
+        </button>
+      </section>
+
+      {isChangingPassword && <ChangePasswordForm email={email} />}
+
+      <button
+        type="button"
+        onClick={() => supabase.auth.signOut()}
+        className="mt-5.5 flex h-13 w-full items-center justify-center gap-2 rounded-lg border border-line font-bold text-danger"
+      >
+        <SignOutIcon size={20} />
+        Se déconnecter
+      </button>
     </>
   )
 }
@@ -100,13 +129,16 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-4 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+      className="mt-5 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
     >
-      <label className="flex flex-col gap-1.5">
-        <span className="font-semibold">Mon pseudo</span>
-        <span className="text-sm text-muted">
+      <div>
+        <h2 className="font-semibold">Mon pseudo</h2>
+        <p className="text-sm text-muted">
           Les autres membres du foyer le voient sur tes dépenses.
-        </span>
+        </p>
+      </div>
+      <label className="flex flex-col gap-1.5">
+        <span className="text-[15px] font-semibold text-muted">Pseudo</span>
         <input
           type="text"
           required
@@ -117,7 +149,7 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
             setName(e.target.value)
             setSaved(false)
           }}
-          className="mt-1 h-13 rounded-lg border border-line bg-background px-4 text-base"
+          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
         />
       </label>
 
@@ -135,7 +167,7 @@ function DisplayNameForm({ userId, currentName }: DisplayNameFormProps) {
       <button
         type="submit"
         disabled={!canSubmit}
-        className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+        className="h-13 rounded-lg border-[1.5px] border-brand font-bold text-brand disabled:opacity-60"
       >
         {loading ? 'Patiente…' : 'Enregistrer mon pseudo'}
       </button>
