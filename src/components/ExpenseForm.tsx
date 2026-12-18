@@ -47,7 +47,8 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   })
 
   const amountCents = eurosToCents(amount)
-  const canSubmit = amountCents > 0 && categoryId !== '' && spentOn !== '' && !loading
+  // Pas besoin d'enveloppe : sans choix, la dépense ira dans « Divers »
+  const canSubmit = amountCents > 0 && spentOn !== '' && !loading
 
   async function addDefaultCategories() {
     setError('')
@@ -73,9 +74,23 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
     setError('')
     setSuccess('')
 
+    let envelopeId = categoryId
+    let envelopeName = ''
+    if (envelopeId === '') {
+      // Retrouve « Divers », ou la crée (budget de 100 €) si le foyer n'en a pas
+      const fallback = await supabase.rpc('get_or_create_fallback_envelope')
+      if (fallback.error) {
+        setLoading(false)
+        setError(fallback.error.message)
+        return
+      }
+      envelopeId = fallback.data
+      envelopeName = 'Divers'
+    }
+
     const { error } = await supabase.from('expenses').insert({
       household_id: householdId,
-      category_id: categoryId,
+      category_id: envelopeId,
       amount_cents: amountCents,
       note: note.trim() || null,
       spent_on: spentOn,
@@ -87,12 +102,18 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
       setError(error.message)
       return
     }
-    setSuccess(`Dépense de ${formatEuros(amountCents)} ajoutée.`)
+    if (envelopeName) {
+      setSuccess(`Dépense de ${formatEuros(amountCents)} ajoutée dans ${envelopeName}.`)
+    } else {
+      setSuccess(`Dépense de ${formatEuros(amountCents)} ajoutée.`)
+    }
     setAmount('')
     setNote('')
     await queryClient.invalidateQueries({ queryKey: ['expenses'] })
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
     await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
+    // « Divers » vient peut-être d'être créée : elle doit apparaître dans la grille
+    await queryClient.invalidateQueries({ queryKey: ['categories'] })
   }
 
   if (categories.isPending) return null
@@ -151,6 +172,12 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
           </button>
         ))}
       </div>
+
+      {categoryId === '' && (
+        <p className="text-center text-[13px] text-muted">
+          Sans enveloppe choisie, la dépense ira dans Divers.
+        </p>
+      )}
 
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">Date</span>

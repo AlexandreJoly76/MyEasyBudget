@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 39 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 17 migrations sont appliquées sur Supabase.
+Les étapes 1 à 40 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 18 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -53,6 +53,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 37 | Rôle co-gestionnaire : mêmes droits que le gestionnaire sauf changer les rôles (`set_member_role`), carte « Membres du foyer » |
 | 38 | Temps réel : 8 tables publiées, `useRealtimeRefresh` recharge l'affichage à chaque changement (testé : rôle appliqué instantanément) |
 | 39 | Icônes des enveloppes : Phosphor duotone, icône et couleur choisies par le gestionnaire, affichées dans les enveloppes, le formulaire et les dépenses |
+| 40 | Dépense sans enveloppe → « Divers », créée à 100 € si absente (`get_or_create_fallback_envelope`) |
 
 ## Provisoire
 
