@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 56 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 57 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -82,6 +82,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 54 | Connexion et Rejoindre de la maquette : grande enveloppe avec timbre, carte du code avec rabat, « ou » entre deux traits, « Créer le foyer » en contour, déconnexion discrète |
 | 55 | Versement libre sur l'épargne : table `savings_deposits` (RLS, temps réel), onglets Verser / Retirer, versements en vert dans les mouvements, suppression confirmée |
 | 56 | « Nouvelle enveloppe » de la maquette : aperçu en direct (`EnvelopePreview`), bouton qui nomme l'enveloppe, icônes en ronds sur 7 colonnes et couleurs sur une ligne (sélecteur partagé avec la modification) |
+| 57 | Nouvelle icône de l'appli (enveloppe, jauge, timbre en euros, initiales MEB) : favicon, PNG 192/512, icône Apple et version maskable à part pour Android |
 
 ## Provisoire
 
