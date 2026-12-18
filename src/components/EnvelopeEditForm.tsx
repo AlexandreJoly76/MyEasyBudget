@@ -72,7 +72,7 @@ export function EnvelopeEditForm({
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Nom</span>
+        <span className="text-[15px] font-semibold text-muted">Nom</span>
         <input
           type="text"
           required
@@ -84,7 +84,7 @@ export function EnvelopeEditForm({
       </label>
 
       <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold">Budget par période</span>
+        <span className="text-[15px] font-semibold text-muted">Budget par période</span>
         <input
           type="text"
           inputMode="decimal"

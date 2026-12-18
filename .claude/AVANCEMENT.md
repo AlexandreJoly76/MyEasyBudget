@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 55 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 56 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -81,6 +81,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 53 | Profil de la maquette : initiale en grand, carte du pseudo avec bouton en contour, « Changer mon mot de passe » qui déplie le formulaire, déconnexion en bouton rouge, rond de profil caché sur `/profil` |
 | 54 | Connexion et Rejoindre de la maquette : grande enveloppe avec timbre, carte du code avec rabat, « ou » entre deux traits, « Créer le foyer » en contour, déconnexion discrète |
 | 55 | Versement libre sur l'épargne : table `savings_deposits` (RLS, temps réel), onglets Verser / Retirer, versements en vert dans les mouvements, suppression confirmée |
+| 56 | « Nouvelle enveloppe » de la maquette : aperçu en direct (`EnvelopePreview`), bouton qui nomme l'enveloppe, icônes en ronds sur 7 colonnes et couleurs sur une ligne (sélecteur partagé avec la modification) |
 
 ## Provisoire
 
@@ -106,7 +107,7 @@ Rien de provisoire pour l'instant.
   sans salaire (il faudrait lire aussi la liste des membres).
 - Clôture, écart avec la maquette : le montant épargné part de « Rien » et pas de « Tout », pour éviter
   d'épargner par accident.
-- Maquette : dessiner les écrans de modification (enveloppe, charge fixe).
+- Maquette : dessiner la modification d'une charge fixe ; la modification d'une enveloppe reprend « Nouvelle enveloppe », sans aperçu.
 - Types Supabase générés.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 

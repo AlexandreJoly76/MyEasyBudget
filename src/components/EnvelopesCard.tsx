@@ -152,18 +152,12 @@ export function EnvelopesCard({
         )}
 
         {isManager && isCreating && (
-          <li className="col-span-2 rounded-lg border border-line bg-surface p-5">
+          <li className="col-span-2 overflow-hidden rounded-lg border border-line bg-surface">
             <NewEnvelopeForm
               householdId={householdId}
               onCreated={handleEnvelopesChanged}
+              onCancel={() => setIsCreating(false)}
             />
-            <button
-              type="button"
-              onClick={() => setIsCreating(false)}
-              className="mt-3 h-12 w-full rounded-lg font-semibold text-muted"
-            >
-              Annuler
-            </button>
           </li>
         )}
       </ul>
