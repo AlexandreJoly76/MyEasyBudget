@@ -38,7 +38,9 @@ export function InviteCard() {
           <p className="text-center font-title text-3xl font-bold tracking-widest">
             {code}
           </p>
-          <p className="text-center text-[13px] text-muted">Valable 7 jours</p>
+          <p className="text-center text-[13px] text-muted">
+            Valable 7 jours, pour une seule personne
+          </p>
           <button
             type="button"
             onClick={handleCopy}

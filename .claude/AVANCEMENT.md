@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 35 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 12 migrations sont appliquées sur Supabase.
+Les étapes 1 à 36 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 13 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -49,6 +49,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 33 | Mot de passe oublié : lien par mail, écran « Nouveau mot de passe » (`PASSWORD_RECOVERY`) |
 | 34 | PWA : manifeste, icônes « MEB » (192, 512 any + maskable, Apple 180), sans service worker |
 | 35 | Page Profil : pseudo (`display_name` seule colonne modifiable), compte, changement de mot de passe, pastille dans l'en-tête |
+| 36 | Codes d'invitation à usage unique (`used_by`, `used_at`, `update … returning` dans `join_household`) |
 
 ## Provisoire
 
@@ -63,7 +64,7 @@ Rien de provisoire pour l'instant.
   propose les montants actuels, que le gestionnaire corrige à la main si besoin.
 - Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
-- Code d'invitation à usage unique : aujourd'hui il reste valable 7 jours pour plusieurs personnes.
+- Invitations : liste des codes du gestionnaire (en attente, utilisé par qui), avec `used_by`/`used_at`.
 - Dépenses, limite : modifier une dépense d'une période clôturée ne change pas sa clôture.
 - Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
