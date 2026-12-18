@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 58 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 59 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -84,6 +84,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 56 | « Nouvelle enveloppe » de la maquette : aperçu en direct (`EnvelopePreview`), bouton qui nomme l'enveloppe, icônes en ronds sur 7 colonnes et couleurs sur une ligne (sélecteur partagé avec la modification) |
 | 57 | Nouvelle icône de l'appli (enveloppe, jauge, timbre en euros, initiales MEB) : favicon, PNG 192/512, icône Apple et version maskable à part pour Android |
 | 58 | Choix de l'apparence dans le Profil (Automatique, Clair, Sombre), gardé dans `localStorage` : le sombre dépend de `data-theme` sur `<html>`, posé par un script de `index.html` puis par `src/lib/theme.ts` |
+| 59 | Historique : le contour de focus des filtres n'est plus coupé par la ligne qui défile (`py-1`, `mt-3` pour ne rien décaler) |
 
 ## Provisoire
 

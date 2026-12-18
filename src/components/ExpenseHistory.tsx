@@ -109,8 +109,10 @@ export function ExpenseHistory({
 
   return (
     <>
-      {/* Les filtres en pastilles, sur une ligne qui défile si elle déborde */}
-      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 pb-1">
+      {/* Les filtres en pastilles, sur une ligne qui défile si elle déborde.
+          Une ligne qui défile coupe ce qui dépasse : py-1 laisse la place au contour
+          de focus des pastilles (mt-3 au lieu de mt-4 compense, rien ne bouge). */}
+      <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-1">
         <FilterChip
           label="Période"
           value={selectedPeriod.start}
