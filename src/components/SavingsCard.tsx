@@ -23,7 +23,9 @@ export function SavingsCard({ householdId, periodStart, periodEnd }: SavingsCard
         supabase
           .from('fixed_charges')
           .select('amount_cents')
-          .eq('household_id', householdId),
+          .eq('household_id', householdId)
+          // Une charge en pause ne compte pas
+          .eq('is_paused', false),
         supabase
           .from('expenses')
           .select('amount_cents')

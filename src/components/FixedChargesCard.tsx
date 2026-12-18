@@ -2,7 +2,10 @@ import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
-import { ConfirmDialog } from './ConfirmDialog'
+import { sumActiveFixedCharges } from '../lib/fixedCharges'
+import { EnvelopeIcon } from './EnvelopeIcon'
+import { EnvelopeSelect } from './EnvelopeSelect'
+import { FixedChargeEditForm } from './FixedChargeEditForm'
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
 
@@ -11,6 +14,14 @@ type FixedCharge = {
   name: string
   amount_cents: number
   debit_day: number
+  is_paused: boolean
+  category_id: string | null
+  category: { name: string; icon: string; color: string } | null
+}
+
+type Envelope = {
+  id: string
+  name: string
 }
 
 type FixedChargesCardProps = {
@@ -23,17 +34,20 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const [name, setName] = useState('')
   const [amount, setAmount] = useState('')
   const [debitDay, setDebitDay] = useState(1)
+  const [envelopeId, setEnvelopeId] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  // La charge dont on demande la confirmation de suppression ; null si aucune
-  const [chargeToDelete, setChargeToDelete] = useState<FixedCharge | null>(null)
+  // La charge en cours de modification ; null si aucune
+  const [editingId, setEditingId] = useState<string | null>(null)
 
   const fixedCharges = useQuery({
     queryKey: ['fixed_charges', householdId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('fixed_charges')
-        .select('id, name, amount_cents, debit_day')
+        .select(
+          'id, name, amount_cents, debit_day, is_paused, category_id, category:categories(name, icon, color)',
+        )
         .eq('household_id', householdId)
         .order('debit_day')
         .overrideTypes<FixedCharge[], { merge: false }>()
@@ -42,16 +56,48 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     },
   })
 
+  // Les enveloppes, pour la liste déroulante « Enveloppe »
+  const envelopes = useQuery({
+    queryKey: ['categories', householdId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('categories')
+        .select('id, name')
+        .eq('household_id', householdId)
+        .order('name')
+        .overrideTypes<Envelope[], { merge: false }>()
+      if (error) throw error
+      return data
+    },
+  })
+
+  // Après un ajout, une modification ou une suppression
+  async function handleFixedChargesChanged() {
+    setEditingId(null)
+    await fixedCharges.refetch()
+    // Les charges fixes comptent dans l'économisable, les clôtures et les enveloppes
+    await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    await queryClient.invalidateQueries({ queryKey: ['closure'] })
+    await queryClient.invalidateQueries({ queryKey: ['envelopes'] })
+  }
+
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setLoading(true)
     setError('')
+
+    // '' dans la liste déroulante veut dire « aucune enveloppe » : null dans la base
+    let categoryId: string | null = null
+    if (envelopeId !== '') {
+      categoryId = envelopeId
+    }
 
     const { error } = await supabase.from('fixed_charges').insert({
       household_id: householdId,
       name: name.trim(),
       amount_cents: eurosToCents(amount),
       debit_day: debitDay,
+      category_id: categoryId,
     })
 
     setLoading(false)
@@ -62,24 +108,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     }
     setName('')
     setAmount('')
-    await fixedCharges.refetch()
-    await queryClient.invalidateQueries({ queryKey: ['savings'] })
-  }
-
-  async function deleteFixedCharge(fixedCharge: FixedCharge) {
-    setChargeToDelete(null)
-    setError('')
-    const { error } = await supabase
-      .from('fixed_charges')
-      .delete()
-      .eq('id', fixedCharge.id)
-
-    if (error) {
-      setError(error.message)
-      return
-    }
-    await fixedCharges.refetch()
-    await queryClient.invalidateQueries({ queryKey: ['savings'] })
+    setEnvelopeId('')
+    await handleFixedChargesChanged()
   }
 
   if (fixedCharges.isPending) return null
@@ -92,11 +122,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     )
   }
 
-  let totalCents = 0
-  for (const fixedCharge of fixedCharges.data) {
-    totalCents += fixedCharge.amount_cents
-  }
-
+  const totalCents = sumActiveFixedCharges(fixedCharges.data)
+  const envelopeList = envelopes.data ?? []
   const canSubmit = name.trim() !== '' && eurosToCents(amount) > 0 && !loading
 
   return (
@@ -109,31 +136,42 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
       )}
 
       <ul className="mt-3 divide-y divide-line">
-        {fixedCharges.data.map((fixedCharge) => (
-          <li
-            key={fixedCharge.id}
-            className="flex items-center justify-between gap-3 py-3"
-          >
-            <div>
-              <p className="font-medium">{fixedCharge.name}</p>
-              <p className="text-sm text-muted">Le {fixedCharge.debit_day} du mois</p>
-            </div>
-            <div className="text-right">
-              <p className="font-bold">{formatEuros(fixedCharge.amount_cents)}</p>
+        {fixedCharges.data.map((fixedCharge) => {
+          if (fixedCharge.id === editingId) {
+            return (
+              <li key={fixedCharge.id}>
+                <FixedChargeEditForm
+                  fixedCharge={fixedCharge}
+                  envelopes={envelopeList}
+                  onChanged={handleFixedChargesChanged}
+                  onCancel={() => setEditingId(null)}
+                />
+              </li>
+            )
+          }
+
+          return (
+            <li key={fixedCharge.id}>
+              <FixedChargeRow fixedCharge={fixedCharge} />
               {isManager && (
                 <button
                   type="button"
-                  onClick={() => setChargeToDelete(fixedCharge)}
-                  className="py-2 text-sm font-semibold text-danger"
+                  onClick={() => setEditingId(fixedCharge.id)}
+                  className="-mt-2 pb-2 text-sm font-semibold text-brand"
                 >
-                  Supprimer
+                  Modifier
                 </button>
               )}
-            </div>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
 
+      {envelopes.isError && (
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+          Impossible de charger les enveloppes : {envelopes.error.message}
+        </p>
+      )}
       {error && (
         <p role="alert" className="mt-3 text-sm font-medium text-danger">
           {error}
@@ -142,6 +180,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
 
       {isManager && (
         <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
+          <h3 className="font-semibold">Nouvelle charge</h3>
+
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-semibold">Nom</span>
             <input
@@ -183,6 +223,12 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
             </select>
           </label>
 
+          <EnvelopeSelect
+            envelopes={envelopeList}
+            value={envelopeId}
+            onChange={setEnvelopeId}
+          />
+
           <button
             type="submit"
             disabled={!canSubmit}
@@ -192,16 +238,39 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
           </button>
         </form>
       )}
-
-      {chargeToDelete && (
-        <ConfirmDialog
-          title="Supprimer cette charge ?"
-          message={`${chargeToDelete.name} · ${formatEuros(chargeToDelete.amount_cents)}`}
-          confirmLabel="Supprimer"
-          onConfirm={() => deleteFixedCharge(chargeToDelete)}
-          onCancel={() => setChargeToDelete(null)}
-        />
-      )}
     </section>
+  )
+}
+
+/** Une charge fixe de la liste : icône de son enveloppe, nom, jour et montant */
+function FixedChargeRow({ fixedCharge }: { fixedCharge: FixedCharge }) {
+  // Sans enveloppe, on affiche l'icône « Divers » grise
+  let icon = 'package'
+  let color = 'gray'
+  let details = `Le ${fixedCharge.debit_day} du mois`
+  if (fixedCharge.category) {
+    icon = fixedCharge.category.icon
+    color = fixedCharge.category.color
+    details = `${details} · ${fixedCharge.category.name}`
+  }
+
+  return (
+    <div
+      className={`flex items-center gap-3 py-3 ${fixedCharge.is_paused ? 'opacity-60' : ''}`}
+    >
+      <EnvelopeIcon icon={icon} color={color} />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium">{fixedCharge.name}</p>
+        <p className="text-sm text-muted">{details}</p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className={`font-bold ${fixedCharge.is_paused ? 'line-through' : ''}`}>
+          {formatEuros(fixedCharge.amount_cents)}
+        </p>
+        {fixedCharge.is_paused && (
+          <p className="text-xs font-semibold text-muted">En pause</p>
+        )}
+      </div>
+    </div>
   )
 }

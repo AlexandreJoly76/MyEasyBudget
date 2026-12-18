@@ -14,6 +14,8 @@ type Envelope = {
   spentCents: number
   icon: string
   color: string
+  /** Les charges fixes rattachées (et pas en pause), affichées sous l'enveloppe */
+  fixedCharges: { id: string; name: string; amount_cents: number }[]
 }
 
 type EnvelopesCardProps = {
@@ -36,7 +38,7 @@ export function EnvelopesCard({
   const envelopes = useQuery({
     queryKey: ['envelopes', householdId, periodStart],
     queryFn: async (): Promise<Envelope[]> => {
-      const [categories, expenses] = await Promise.all([
+      const [categories, expenses, fixedCharges] = await Promise.all([
         supabase
           .from('categories')
           .select('id, name, budget_cents, icon, color')
@@ -48,10 +50,18 @@ export function EnvelopesCard({
           .eq('household_id', householdId)
           .gte('spent_on', periodStart)
           .lte('spent_on', periodEnd),
+        supabase
+          .from('fixed_charges')
+          .select('id, name, amount_cents, category_id')
+          .eq('household_id', householdId)
+          .eq('is_paused', false)
+          .not('category_id', 'is', null)
+          .order('debit_day'),
       ])
 
       if (categories.error) throw categories.error
       if (expenses.error) throw expenses.error
+      if (fixedCharges.error) throw fixedCharges.error
 
       return categories.data.map((category) => {
         let spentCents = 0
@@ -67,6 +77,10 @@ export function EnvelopesCard({
           spentCents,
           icon: category.icon,
           color: category.color,
+          // Rangement seulement : ces charges ne comptent pas dans la jauge
+          fixedCharges: fixedCharges.data.filter(
+            (fixedCharge) => fixedCharge.category_id === category.id,
+          ),
         }
       })
     },
@@ -137,6 +151,12 @@ export function EnvelopesCard({
                     budgetCents={envelope.budgetCents}
                   />
                 )}
+                {envelope.fixedCharges.map((fixedCharge) => (
+                  <p key={fixedCharge.id} className="mt-1 text-sm text-muted">
+                    Charge fixe : {fixedCharge.name} ·{' '}
+                    {formatEuros(fixedCharge.amount_cents)}
+                  </p>
+                ))}
                 {isManager && (
                   <button
                     type="button"

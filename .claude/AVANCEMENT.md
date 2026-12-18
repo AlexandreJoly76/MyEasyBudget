@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 40 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 18 migrations sont appliquées sur Supabase.
+Les étapes 1 à 41 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 19 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -57,6 +57,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 38 | Temps réel : 8 tables publiées, `useRealtimeRefresh` recharge l'affichage à chaque changement (testé : rôle appliqué instantanément) |
 | 39 | Icônes des enveloppes : Phosphor duotone, icône et couleur choisies par le gestionnaire, affichées dans les enveloppes, le formulaire et les dépenses |
 | 40 | Dépense sans enveloppe → « Divers », créée à 100 € si absente (`get_or_create_fallback_envelope`) |
+| 41 | Charges fixes : modifier, mettre en pause (hors calculs), rattacher à une enveloppe (rangement, hors jauge) |
 
 ## Provisoire
 
@@ -64,12 +65,10 @@ Rien de provisoire pour l'instant.
 
 ## À faire plus tard
 
-- Charges fixes, suite : enveloppe, mise en pause (maquette).
 - Épargne, limites : « pas plus que le solde » n'est vérifié que par l'écran ; le solde peut devenir négatif
   si une clôture est corrigée à la baisse après un retrait ; un retrait se supprime mais ne se modifie pas.
 - Clôture, limite : pas d'historique des montants des charges fixes ; une période clôturée en retard
   propose les montants actuels, que le gestionnaire corrige à la main si besoin.
-- Modifier une charge fixe (aujourd'hui : supprimer puis recréer).
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Invitations : liste des codes du gestionnaire (en attente, utilisé par qui), avec `used_by`/`used_at`.
 - Dépenses, limite : modifier une dépense d'une période clôturée ne change pas sa clôture.
@@ -100,6 +99,8 @@ Rien de provisoire pour l'instant.
   réservées au seul gestionnaire (changer les rôles, plus tard supprimer le foyer) vérifient `role = 'manager'`.
 - Icônes des enveloppes : la base stocke un nom (`icon`, `color`), l'appli le traduit via
   `src/lib/envelopeStyle.ts` (repli « package » gris). Couleurs prises dans la palette Tailwind, écrites en entier.
+- Charge fixe rattachée à une enveloppe : rangement seulement, elle ne compte pas dans la jauge de
+  l'enveloppe (sinon elle serait comptée deux fois dans le minimum économisable).
 - PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
   de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.
