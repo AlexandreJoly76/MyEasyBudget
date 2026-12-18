@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 37 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 15 migrations sont appliquées sur Supabase.
+Les étapes 1 à 38 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 16 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -51,6 +51,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 35 | Page Profil : pseudo (`display_name` seule colonne modifiable), compte, changement de mot de passe, pastille dans l'en-tête |
 | 36 | Codes d'invitation à usage unique (`used_by`, `used_at`, `update … returning` dans `join_household`) |
 | 37 | Rôle co-gestionnaire : mêmes droits que le gestionnaire sauf changer les rôles (`set_member_role`), carte « Membres du foyer » |
+| 38 | Temps réel : 8 tables publiées, `useRealtimeRefresh` recharge l'affichage à chaque changement (testé : rôle appliqué instantanément) |
 
 ## Provisoire
 
@@ -76,7 +77,7 @@ Rien de provisoire pour l'instant.
 - Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
   par heure, et seulement aux membres de l'équipe Supabase.
-- Types Supabase générés, temps réel.
+- Types Supabase générés.
 - Quand le compte GitHub sera débloqué : remettre `.github/workflows/ci.yml` et `git.deploymentEnabled: false`.
 
 ## Décisions prises

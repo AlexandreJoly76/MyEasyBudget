@@ -6,6 +6,7 @@ import { getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
 import { canManage, getRoleLabel } from './lib/roles'
 import { useMembership } from './hooks/useMembership'
+import { useRealtimeRefresh } from './hooks/useRealtimeRefresh'
 import { LoginScreen } from './components/LoginScreen'
 import { NewPasswordScreen } from './components/NewPasswordScreen'
 import { SavingsCard } from './components/SavingsCard'
@@ -56,6 +57,8 @@ function App() {
 function AuthenticatedApp({ session }: { session: Session }) {
   const [today] = useState(() => new Date())
   const membership = useMembership(session.user.id)
+  // Avant les « return » ci-dessous : un hook doit être appelé à chaque affichage
+  useRealtimeRefresh(membership.data?.household_id)
 
   if (membership.isPending) return null
 
