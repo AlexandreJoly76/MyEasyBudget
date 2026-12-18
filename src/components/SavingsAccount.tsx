@@ -16,33 +16,43 @@ import { ConfirmDialog } from './ConfirmDialog'
 import {
   buildSavingsHistory,
   type ClosureSaving,
+  type Deposit,
   type SavingsMovement,
   type Withdrawal,
 } from '../lib/savingsAccount'
+
+/** Ce que fait le formulaire : mettre de l'argent de côté, ou en reprendre */
+type MovementKind = 'deposit' | 'withdrawal'
 
 type SavingsAccountProps = {
   householdId: string
   isManager: boolean
 }
 
-/** L'épargne du foyer : le total, l'historique, et les retraits du gestionnaire */
+/** L'épargne du foyer : le total, l'historique, et les versements et retraits du gestionnaire */
 export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) {
+  const [kind, setKind] = useState<MovementKind>('deposit')
   const [label, setLabel] = useState('')
   const [amount, setAmount] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  // Le retrait dont on demande la confirmation de suppression ; null si aucun
-  const [withdrawalToDelete, setWithdrawalToDelete] = useState<Withdrawal | null>(null)
+  // Le mouvement dont on demande la confirmation de suppression ; null si aucun
+  const [movementToDelete, setMovementToDelete] = useState<SavingsMovement | null>(null)
 
   const savings = useQuery({
     queryKey: ['savings-account', householdId],
     queryFn: async () => {
-      const [closures, withdrawals] = await Promise.all([
+      const [closures, deposits, withdrawals] = await Promise.all([
         supabase
           .from('period_closures')
           .select('period_start, saved_cents')
           .eq('household_id', householdId)
           .overrideTypes<ClosureSaving[], { merge: false }>(),
+        supabase
+          .from('savings_deposits')
+          .select('id, label, amount_cents, deposited_on')
+          .eq('household_id', householdId)
+          .overrideTypes<Deposit[], { merge: false }>(),
         supabase
           .from('savings_withdrawals')
           .select('id, label, amount_cents, withdrawn_on')
@@ -50,9 +60,10 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
           .overrideTypes<Withdrawal[], { merge: false }>(),
       ])
       if (closures.error) throw closures.error
+      if (deposits.error) throw deposits.error
       if (withdrawals.error) throw withdrawals.error
 
-      return buildSavingsHistory(closures.data, withdrawals.data)
+      return buildSavingsHistory(closures.data, deposits.data, withdrawals.data)
     },
   })
 
@@ -61,7 +72,12 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
     setLoading(true)
     setError('')
 
-    const { error } = await supabase.from('savings_withdrawals').insert({
+    // Un versement et un retrait ont les mêmes colonnes, dans deux tables différentes
+    let table = 'savings_deposits'
+    if (kind === 'withdrawal') {
+      table = 'savings_withdrawals'
+    }
+    const { error } = await supabase.from(table).insert({
       household_id: householdId,
       label: label.trim(),
       amount_cents: eurosToCents(amount),
@@ -78,13 +94,24 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
     await savings.refetch()
   }
 
-  async function deleteWithdrawal(withdrawal: Withdrawal) {
-    setWithdrawalToDelete(null)
+  async function deleteMovement(movement: SavingsMovement) {
+    setMovementToDelete(null)
     setError('')
-    const { error } = await supabase
-      .from('savings_withdrawals')
-      .delete()
-      .eq('id', withdrawal.id)
+
+    // Comme pour l'ajout : on choisit la table selon le genre de mouvement
+    let table = ''
+    let id = ''
+    if (movement.deposit) {
+      table = 'savings_deposits'
+      id = movement.deposit.id
+    } else if (movement.withdrawal) {
+      table = 'savings_withdrawals'
+      id = movement.withdrawal.id
+    } else {
+      // Une clôture se corrige depuis l'écran des clôtures, pas ici
+      return
+    }
+    const { error } = await supabase.from(table).delete().eq('id', id)
 
     if (error) {
       setError(error.message)
@@ -107,8 +134,19 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
   const balanceCents = sumCents(history.map((movement) => movement.amountCents))
 
   const amountCents = eurosToCents(amount)
-  const isOverBalance = amountCents > balanceCents
+  // Seul un retrait est limité par le solde
+  const isOverBalance = kind === 'withdrawal' && amountCents > balanceCents
   const canSubmit = label.trim() !== '' && amountCents > 0 && !isOverBalance && !loading
+
+  let submitLabel = "Verser à l'épargne"
+  let labelPlaceholder = 'Prime, cadeau…'
+  if (kind === 'withdrawal') {
+    submitLabel = "Retirer de l'épargne"
+    labelPlaceholder = 'Vacances, réparation…'
+  }
+  if (loading) {
+    submitLabel = 'Patiente…'
+  }
 
   return (
     <>
@@ -163,7 +201,8 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
       {history.length === 0 && (
         <p className="text-sm text-muted">
-          Rien pour l'instant : l'épargne se remplit à chaque clôture de période.
+          Rien pour l'instant : l'épargne se remplit à chaque clôture de période, ou avec
+          un versement.
         </p>
       )}
 
@@ -174,7 +213,7 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
               key={movement.key}
               movement={movement}
               canDelete={isManager}
-              onDelete={setWithdrawalToDelete}
+              onDelete={setMovementToDelete}
             />
           ))}
         </ul>
@@ -188,18 +227,31 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
       {isManager && (
         <>
-          <h2 className="mt-6 mb-1.5 font-title text-[22px]">Retirer de l'épargne</h2>
+          <h2 className="mt-6 mb-1.5 font-title text-[22px]">Verser ou retirer</h2>
           <form
             onSubmit={handleSubmit}
             className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
           >
+            <div className="flex gap-1 rounded-lg bg-line p-1">
+              <KindButton
+                label="Verser"
+                isSelected={kind === 'deposit'}
+                onClick={() => setKind('deposit')}
+              />
+              <KindButton
+                label="Retirer"
+                isSelected={kind === 'withdrawal'}
+                onClick={() => setKind('withdrawal')}
+              />
+            </div>
+
             <label className="flex flex-col gap-1.5">
               <span className="text-[15px] font-semibold text-muted">Pour quoi ?</span>
               <input
                 type="text"
                 required
                 maxLength={40}
-                placeholder="Vacances, réparation…"
+                placeholder={labelPlaceholder}
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 className="h-13 rounded-lg border border-line bg-background px-4 text-base"
@@ -219,11 +271,12 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
               />
             </label>
 
-            {isOverBalance ? (
+            {kind === 'withdrawal' && isOverBalance && (
               <p className="text-sm text-danger">
                 C'est plus que l'épargne du foyer ({formatEuros(balanceCents)}).
               </p>
-            ) : (
+            )}
+            {kind === 'withdrawal' && !isOverBalance && (
               <p className="text-sm text-muted">
                 Jusqu'à {formatEuros(balanceCents)}, le solde actuel.
               </p>
@@ -234,19 +287,17 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
               disabled={!canSubmit}
               className="h-13 rounded-lg border-[1.5px] border-brand font-bold text-brand disabled:opacity-60"
             >
-              {loading ? 'Patiente…' : "Retirer de l'épargne"}
+              {submitLabel}
             </button>
           </form>
         </>
       )}
 
-      {withdrawalToDelete && (
-        <ConfirmDialog
-          title="Supprimer ce retrait ?"
-          message={`${withdrawalToDelete.label} · ${formatEuros(withdrawalToDelete.amount_cents)}. Le montant reviendra dans l'épargne.`}
-          confirmLabel="Supprimer"
-          onConfirm={() => deleteWithdrawal(withdrawalToDelete)}
-          onCancel={() => setWithdrawalToDelete(null)}
+      {movementToDelete && (
+        <DeleteMovementDialog
+          movement={movementToDelete}
+          onConfirm={() => deleteMovement(movementToDelete)}
+          onCancel={() => setMovementToDelete(null)}
         />
       )}
     </>
@@ -255,13 +306,14 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
 type SavingsMovementRowProps = {
   movement: SavingsMovement
-  /** Vrai pour le gestionnaire : lui seul peut supprimer un retrait */
+  /** Vrai pour le gestionnaire : lui seul peut supprimer un versement ou un retrait */
   canDelete: boolean
-  onDelete: (withdrawal: Withdrawal) => void
+  onDelete: (movement: SavingsMovement) => void
 }
 
 /** Un mouvement de l'épargne : une mise de côté (+, en vert) ou un retrait (−, en rouge) */
 function SavingsMovementRow({ movement, canDelete, onDelete }: SavingsMovementRowProps) {
+  const deposit = movement.deposit
   const withdrawal = movement.withdrawal
 
   let title = `Clôture du ${formatShortDay(movement.day)}`
@@ -269,6 +321,10 @@ function SavingsMovementRow({ movement, canDelete, onDelete }: SavingsMovementRo
   let colorClass = 'text-brand'
   let amountText = `+${formatEuros(movement.amountCents)}`
   let Icon = ArrowDownIcon
+  if (deposit) {
+    title = deposit.label
+    detail = `Versement du ${formatShortDay(movement.day)}`
+  }
   if (withdrawal) {
     title = withdrawal.label
     detail = `Retrait du ${formatShortDay(movement.day)}`
@@ -292,10 +348,11 @@ function SavingsMovementRow({ movement, canDelete, onDelete }: SavingsMovementRo
       </span>
       <span className="flex shrink-0 flex-col items-end">
         <span className={`font-title text-lg ${colorClass}`}>{amountText}</span>
-        {canDelete && withdrawal && (
+        {/* Une clôture se corrige depuis l'écran des clôtures, pas ici */}
+        {canDelete && (deposit || withdrawal) && (
           <button
             type="button"
-            onClick={() => onDelete(withdrawal)}
+            onClick={() => onDelete(movement)}
             className="py-1 text-sm font-semibold text-danger"
           >
             Supprimer
@@ -303,5 +360,60 @@ function SavingsMovementRow({ movement, canDelete, onDelete }: SavingsMovementRo
         )}
       </span>
     </li>
+  )
+}
+
+type KindButtonProps = {
+  label: string
+  isSelected: boolean
+  onClick: () => void
+}
+
+/** Un des deux onglets « Verser » / « Retirer » */
+function KindButton({ label, isSelected, onClick }: KindButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-pressed={isSelected}
+      onClick={onClick}
+      className={`h-10 flex-1 rounded-md text-[15px] font-semibold ${
+        isSelected ? 'bg-surface text-ink shadow-sm' : 'text-muted'
+      }`}
+    >
+      {label}
+    </button>
+  )
+}
+
+type DeleteMovementDialogProps = {
+  movement: SavingsMovement
+  onConfirm: () => void
+  onCancel: () => void
+}
+
+/** La confirmation avant de supprimer un versement libre ou un retrait */
+function DeleteMovementDialog({
+  movement,
+  onConfirm,
+  onCancel,
+}: DeleteMovementDialogProps) {
+  let title = 'Supprimer ce versement ?'
+  let consequence = "Le montant sortira de l'épargne."
+  let label = movement.deposit?.label ?? ''
+  if (movement.withdrawal) {
+    title = 'Supprimer ce retrait ?'
+    consequence = "Le montant reviendra dans l'épargne."
+    label = movement.withdrawal.label
+  }
+  const amountText = formatEuros(Math.abs(movement.amountCents))
+
+  return (
+    <ConfirmDialog
+      title={title}
+      message={`${label} · ${amountText}. ${consequence}`}
+      confirmLabel="Supprimer"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
   )
 }

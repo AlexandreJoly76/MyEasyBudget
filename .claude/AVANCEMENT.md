@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 54 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 19 migrations sont appliquées sur Supabase.
+Les étapes 1 à 55 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -80,6 +80,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 52 | Foyer de la maquette : salaire confirmé en deux boutons (« c'est ça » / « Autre montant »), cases de calendrier des charges (`DebitDayTile`), ligne touchée pour modifier, « Nouvelle charge » en pointillés, initiales des membres, code d'invitation encadré |
 | 53 | Profil de la maquette : initiale en grand, carte du pseudo avec bouton en contour, « Changer mon mot de passe » qui déplie le formulaire, déconnexion en bouton rouge, rond de profil caché sur `/profil` |
 | 54 | Connexion et Rejoindre de la maquette : grande enveloppe avec timbre, carte du code avec rabat, « ou » entre deux traits, « Créer le foyer » en contour, déconnexion discrète |
+| 55 | Versement libre sur l'épargne : table `savings_deposits` (RLS, temps réel), onglets Verser / Retirer, versements en vert dans les mouvements, suppression confirmée |
 
 ## Provisoire
 
@@ -88,14 +89,13 @@ Rien de provisoire pour l'instant.
 ## À faire plus tard
 
 - Épargne, limites : « pas plus que le solde » n'est vérifié que par l'écran ; le solde peut devenir négatif
-  si une clôture est corrigée à la baisse après un retrait ; un retrait se supprime mais ne se modifie pas.
+  si une clôture est corrigée à la baisse ou un versement supprimé après un retrait ; un retrait se supprime mais ne se modifie pas.
 - Clôture, limite : pas d'historique des montants des charges fixes ; une période clôturée en retard
   propose les montants actuels, que le gestionnaire corrige à la main si besoin.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Invitations : liste des codes du gestionnaire (en attente, utilisé par qui), avec `used_by`/`used_at`.
 - Dépenses, limite : modifier une dépense d'une période clôturée ne change pas sa clôture.
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
-- Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
 - Mot de passe oublié : recharger la page pendant « Nouveau mot de passe » ramène à l'accueil
   sans changement.

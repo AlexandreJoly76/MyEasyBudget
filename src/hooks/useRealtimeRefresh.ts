@@ -9,6 +9,7 @@ const WATCHED_TABLES = [
   'salaries',
   'fixed_charges',
   'savings_withdrawals',
+  'savings_deposits',
   'period_closures',
   'members',
   'profiles',
