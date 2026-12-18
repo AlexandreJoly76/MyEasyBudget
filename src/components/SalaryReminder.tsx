@@ -42,7 +42,7 @@ export function SalaryReminder({
 
   if (mySalaries.isError) {
     return (
-      <p role="alert" className="mt-4 text-sm font-medium text-danger">
+      <p role="alert" className="py-3 text-sm font-medium text-danger">
         Impossible de vérifier ton salaire : {mySalaries.error.message}
       </p>
     )
@@ -63,12 +63,42 @@ export function SalaryReminder({
   }
 
   return (
-    <Link
-      to="/foyer"
-      className="mt-4 flex min-h-14 flex-col justify-center rounded-lg border-[1.5px] border-dashed border-brand bg-surface px-4 py-3"
-    >
-      <span className="font-bold">Confirme ton salaire</span>
-      <span className="text-sm text-muted">{hint}</span>
+    // Une ligne de la liste « À faire » de l'accueil
+    <Link to="/foyer" className="flex min-h-15 items-center gap-3 py-3">
+      {/* Un billet */}
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 text-brand"
+      >
+        <rect x="2.5" y="6" width="19" height="12" rx="2" />
+        <circle cx="12" cy="12" r="2.5" />
+      </svg>
+      <span className="flex flex-1 flex-col">
+        <span className="font-semibold">Confirme ton salaire</span>
+        <span className="text-sm text-muted">{hint}</span>
+      </span>
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="shrink-0 text-muted"
+      >
+        <path d="M9 6l6 6-6 6" />
+      </svg>
     </Link>
   )
 }

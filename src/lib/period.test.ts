@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getPeriod, listPastPeriods } from './period'
+import { getDaysLeftLabel, getPeriod, listPastPeriods } from './period'
 
 // Attention : en JavaScript, les mois commencent à 0. Décembre = 11, janvier = 0.
 describe('getPeriod', () => {
@@ -65,5 +65,16 @@ describe('listPastPeriods', () => {
   it('compte la période où le foyer a été créé, même le dernier jour', () => {
     const periods = listPastPeriods('2026-12-04', new Date(2026, 11, 10), 5)
     expect(periods).toEqual([{ start: '2026-11-05', end: '2026-12-04' }])
+  })
+})
+
+describe('getDaysLeftLabel', () => {
+  it('met le singulier pour un seul jour', () => {
+    expect(getDaysLeftLabel(1)).toBe('jour restant')
+  })
+
+  it('met le pluriel à partir de deux jours', () => {
+    expect(getDaysLeftLabel(2)).toBe('jours restants')
+    expect(getDaysLeftLabel(18)).toBe('jours restants')
   })
 })

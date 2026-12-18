@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes } from 'react-router'
 import { supabase } from './lib/supabase'
-import { getPeriod, listPastPeriods } from './lib/period'
+import { getDaysLeftLabel, getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
 import { canManage, getRoleLabel } from './lib/roles'
 import { useMembership } from './hooks/useMembership'
@@ -102,8 +102,7 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <div>
             <p className="text-sm font-medium text-muted">
               {formatShortDay(period.start)} – {formatShortDay(period.end)} ·{' '}
-              {period.daysLeft}{' '}
-              {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
+              {period.daysLeft} {getDaysLeftLabel(period.daysLeft)}
             </p>
             <h1 className="font-title text-3xl tracking-tight">
               {membership.data.household.name}
@@ -117,19 +116,30 @@ function AuthenticatedApp({ session }: { session: Session }) {
             path="/"
             element={
               <>
-                {isManager && (
-                  <ClosureReminder householdId={householdId} pastPeriods={pastPeriods} />
-                )}
-                <SalaryReminder
-                  userId={session.user.id}
-                  periodStart={period.start}
-                  previousPeriodStart={period.previousStart}
-                />
                 <SavingsCard
                   householdId={householdId}
                   periodStart={period.start}
                   periodEnd={period.end}
+                  daysLeft={period.daysLeft}
                 />
+                {/* Les rappels, regroupés dans une liste.
+                    empty:hidden cache le cadre quand aucun rappel ne s'affiche */}
+                <section
+                  aria-label="À faire"
+                  className="mt-4 divide-y divide-line rounded-lg border border-line bg-surface px-4 empty:hidden"
+                >
+                  {isManager && (
+                    <ClosureReminder
+                      householdId={householdId}
+                      pastPeriods={pastPeriods}
+                    />
+                  )}
+                  <SalaryReminder
+                    userId={session.user.id}
+                    periodStart={period.start}
+                    previousPeriodStart={period.previousStart}
+                  />
+                </section>
                 <ExpenseList
                   householdId={householdId}
                   userId={session.user.id}

@@ -107,10 +107,8 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
       <section className="mt-4 rounded-lg bg-hero p-6 text-on-hero">
         <p className="text-[15px] font-semibold text-hero-muted">Épargne du foyer</p>
         <p className="mt-4 flex items-baseline gap-2 font-title">
-          <span className="text-5xl font-bold tracking-tight">
-            {formatAmount(balanceCents)}
-          </span>
-          <span className="text-3xl font-semibold text-hero-muted">€</span>
+          <span className="text-5xl tracking-tight">{formatAmount(balanceCents)}</span>
+          <span className="text-3xl text-hero-muted">€</span>
         </p>
       </section>
 

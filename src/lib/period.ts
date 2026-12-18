@@ -27,6 +27,14 @@ export function getPeriod(today: Date, referenceDay: number) {
   }
 }
 
+/** « jour restant » ou « jours restants », selon le nombre de jours */
+export function getDaysLeftLabel(daysLeft: number): string {
+  if (daysLeft === 1) {
+    return 'jour restant'
+  }
+  return 'jours restants'
+}
+
 /** Le jour de référence d'un mois, ou le dernier jour du mois s'il n'existe pas (31 février) */
 function getReferenceTime(year: number, month: number, referenceDay: number): number {
   const lastDayOfMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()

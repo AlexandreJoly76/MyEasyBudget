@@ -2,14 +2,22 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { formatAmount, formatEuros } from '../lib/money'
 import { computeSavings } from '../lib/savings'
+import { getDaysLeftLabel } from '../lib/period'
 
 type SavingsCardProps = {
   householdId: string
   periodStart: string
   periodEnd: string
+  /** Pour le tampon : les jours qui restent dans la période */
+  daysLeft: number
 }
 
-export function SavingsCard({ householdId, periodStart, periodEnd }: SavingsCardProps) {
+export function SavingsCard({
+  householdId,
+  periodStart,
+  periodEnd,
+  daysLeft,
+}: SavingsCardProps) {
   const savings = useQuery({
     queryKey: ['savings', householdId, periodStart],
     queryFn: async () => {
@@ -63,23 +71,74 @@ export function SavingsCard({ householdId, periodStart, periodEnd }: SavingsCard
   }
 
   return (
-    <section className="mt-4 rounded-lg bg-hero p-6 text-on-hero">
-      <p className="text-[15px] font-semibold text-hero-muted">
+    // La carte a la forme d'une enveloppe : un rabat en haut et un tampon de la poste
+    <section className="relative mt-4 overflow-hidden rounded-lg bg-hero px-6 pt-6 pb-5 text-on-hero">
+      {/* Le rabat : deux traits qui partent des coins et se rejoignent au milieu */}
+      <svg
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-28 w-full"
+      >
+        <path
+          d="M0 0 50 32 100 0"
+          fill="none"
+          stroke="currentColor"
+          strokeOpacity="0.18"
+          strokeWidth="1.5"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      <PostmarkStamp daysLeft={daysLeft} />
+
+      <p className="relative text-[15px] font-semibold text-hero-muted">
         Potentiellement économisable
       </p>
-      <p className="mt-4 flex items-baseline gap-2 font-title">
-        <span className="text-5xl font-bold tracking-tight">
+      <p className="relative mt-12 flex items-baseline gap-2 font-title">
+        <span className="text-5xl tracking-tight">
           {formatAmount(savings.data.remainingCents)}
         </span>
-        <span className="text-3xl font-semibold text-hero-muted">€</span>
+        <span className="text-3xl text-hero-muted">€</span>
       </p>
-      <div className="my-4 h-px bg-on-hero/20" />
-      <p className="flex items-center justify-between gap-3 text-sm text-hero-muted">
+      <p className="relative mt-5 flex items-center justify-between gap-3 border-t border-dashed border-on-hero/35 pt-3 text-sm text-hero-muted">
         Minimum si chaque enveloppe est respectée
         <span className="shrink-0 font-title text-xl whitespace-nowrap text-on-hero">
           {formatEuros(savings.data.minimumCents)}
         </span>
       </p>
     </section>
+  )
+}
+
+/** Le tampon de la poste, en haut à droite de l'enveloppe : il compte les jours restants */
+function PostmarkStamp({ daysLeft }: { daysLeft: number }) {
+  return (
+    <div className="absolute top-4 right-4 -rotate-9 text-stamp">
+      {/* Les ondulations à gauche du tampon, comme sur une lettre oblitérée */}
+      <svg
+        width="110"
+        height="56"
+        viewBox="0 0 110 56"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeOpacity="0.7"
+        aria-hidden="true"
+        className="absolute top-4 right-full -mr-3"
+      >
+        <path d="M0 8c9-6 18 6 27 0s18 6 27 0 18 6 27 0 18 6 27 0" />
+        <path d="M0 28c9-6 18 6 27 0s18 6 27 0 18 6 27 0 18 6 27 0" />
+        <path d="M0 48c9-6 18 6 27 0s18 6 27 0 18 6 27 0 18 6 27 0" />
+      </svg>
+      {/* Deux cercles l'un dans l'autre, avec le nombre de jours au centre */}
+      <p className="relative flex size-22 items-center justify-center rounded-full border-[2.5px] border-current">
+        <span className="flex size-[74px] flex-col items-center justify-center rounded-full border border-current text-center leading-none">
+          <span className="font-title text-[26px]">{daysLeft}</span>
+          <span className="mt-1 max-w-14 text-[11px] leading-tight font-bold">
+            {getDaysLeftLabel(daysLeft)}
+          </span>
+        </span>
+      </p>
+    </div>
   )
 }
