@@ -1,9 +1,9 @@
 import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { PlusIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 import { sumActiveFixedCharges } from '../lib/fixedCharges'
-import { EnvelopeIcon } from './EnvelopeIcon'
 import { EnvelopeSelect } from './EnvelopeSelect'
 import { FixedChargeEditForm } from './FixedChargeEditForm'
 
@@ -39,6 +39,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const [error, setError] = useState('')
   // La charge en cours de modification ; null si aucune
   const [editingId, setEditingId] = useState<string | null>(null)
+  // Vrai quand le formulaire « Nouvelle charge » est ouvert
+  const [isCreating, setIsCreating] = useState(false)
 
   const fixedCharges = useQuery({
     queryKey: ['fixed_charges', householdId],
@@ -109,6 +111,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     setName('')
     setAmount('')
     setEnvelopeId('')
+    setIsCreating(false)
     await handleFixedChargesChanged()
   }
 
@@ -127,59 +130,81 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const canSubmit = name.trim() !== '' && eurosToCents(amount) > 0 && !loading
 
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-      <h2 className="font-semibold">Charges fixes</h2>
-      <p className="mt-1 font-title text-3xl">{formatEuros(totalCents)}</p>
+    <section>
+      <div className="mt-6 mb-1.5 flex items-baseline justify-between gap-3">
+        <h2 className="font-title text-[22px]">Charges fixes</h2>
+        <p className="text-muted">
+          <span className="font-title text-lg text-ink">{formatEuros(totalCents)}</span>{' '}
+          par mois
+        </p>
+      </div>
 
       {fixedCharges.data.length === 0 && (
-        <p className="mt-3 text-sm text-muted">Aucune charge fixe pour l'instant.</p>
+        <p className="text-sm text-muted">Aucune charge fixe pour l'instant.</p>
       )}
 
-      <ul className="mt-3 divide-y divide-line">
-        {fixedCharges.data.map((fixedCharge) => {
-          if (fixedCharge.id === editingId) {
+      {fixedCharges.data.length > 0 && (
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
+          {fixedCharges.data.map((fixedCharge) => {
+            if (fixedCharge.id === editingId) {
+              return (
+                <li key={fixedCharge.id}>
+                  <FixedChargeEditForm
+                    fixedCharge={fixedCharge}
+                    envelopes={envelopeList}
+                    onChanged={handleFixedChargesChanged}
+                    onCancel={() => setEditingId(null)}
+                  />
+                </li>
+              )
+            }
+
+            // Le gestionnaire touche la ligne pour modifier la charge ; un membre la consulte
+            if (isManager) {
+              return (
+                <li key={fixedCharge.id}>
+                  <button
+                    type="button"
+                    aria-label={`Modifier la charge ${fixedCharge.name}`}
+                    onClick={() => setEditingId(fixedCharge.id)}
+                    className="w-full text-left"
+                  >
+                    <FixedChargeRow fixedCharge={fixedCharge} />
+                  </button>
+                </li>
+              )
+            }
             return (
               <li key={fixedCharge.id}>
-                <FixedChargeEditForm
-                  fixedCharge={fixedCharge}
-                  envelopes={envelopeList}
-                  onChanged={handleFixedChargesChanged}
-                  onCancel={() => setEditingId(null)}
-                />
+                <FixedChargeRow fixedCharge={fixedCharge} />
               </li>
             )
-          }
-
-          return (
-            <li key={fixedCharge.id}>
-              <FixedChargeRow fixedCharge={fixedCharge} />
-              {isManager && (
-                <button
-                  type="button"
-                  onClick={() => setEditingId(fixedCharge.id)}
-                  className="-mt-2 pb-2 text-sm font-semibold text-brand"
-                >
-                  Modifier
-                </button>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+          })}
+        </ul>
+      )}
 
       {envelopes.isError && (
         <p role="alert" className="mt-3 text-sm font-medium text-danger">
           Impossible de charger les enveloppes : {envelopes.error.message}
         </p>
       )}
-      {error && (
-        <p role="alert" className="mt-3 text-sm font-medium text-danger">
-          {error}
-        </p>
+
+      {isManager && !isCreating && (
+        <button
+          type="button"
+          onClick={() => setIsCreating(true)}
+          className="mt-2.5 flex h-12.5 w-full items-center justify-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-brand font-bold text-brand"
+        >
+          <PlusIcon size={20} weight="bold" />
+          Nouvelle charge
+        </button>
       )}
 
-      {isManager && (
-        <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
+      {isManager && isCreating && (
+        <form
+          onSubmit={handleSubmit}
+          className="mt-2.5 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5"
+        >
           <h3 className="font-semibold">Nouvelle charge</h3>
 
           <label className="flex flex-col gap-1.5">
@@ -229,6 +254,12 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
             onChange={setEnvelopeId}
           />
 
+          {error && (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
             disabled={!canSubmit}
@@ -236,41 +267,60 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
           >
             {loading ? 'Patiente…' : 'Ajouter la charge'}
           </button>
+          <button
+            type="button"
+            onClick={() => setIsCreating(false)}
+            className="h-11 font-semibold text-muted"
+          >
+            Annuler
+          </button>
         </form>
       )}
     </section>
   )
 }
 
-/** Une charge fixe de la liste : icône de son enveloppe, nom, jour et montant */
+/** Une charge fixe de la liste : sa case de calendrier, son nom et son montant */
 function FixedChargeRow({ fixedCharge }: { fixedCharge: FixedCharge }) {
-  // Sans enveloppe, on affiche l'icône « Divers » grise
-  let icon = 'package'
-  let color = 'gray'
-  let details = `Le ${fixedCharge.debit_day} du mois`
+  let details = `le ${fixedCharge.debit_day} du mois`
   if (fixedCharge.category) {
-    icon = fixedCharge.category.icon
-    color = fixedCharge.category.color
-    details = `${details} · ${fixedCharge.category.name}`
+    details = `${fixedCharge.category.name}, ${details}`
+  }
+  if (fixedCharge.is_paused) {
+    details = 'En pause'
   }
 
   return (
-    <div
-      className={`flex items-center gap-3 py-3 ${fixedCharge.is_paused ? 'opacity-60' : ''}`}
-    >
-      <EnvelopeIcon icon={icon} color={color} />
+    <div className="flex items-center gap-3 py-3">
+      <DebitDayTile day={fixedCharge.debit_day} isPaused={fixedCharge.is_paused} />
       <div className="min-w-0 flex-1">
-        <p className="font-medium">{fixedCharge.name}</p>
-        <p className="text-sm text-muted">{details}</p>
+        <p className="font-semibold">{fixedCharge.name}</p>
+        <p className="text-sm text-muted first-letter:uppercase">{details}</p>
       </div>
-      <div className="shrink-0 text-right">
-        <p className={`font-bold ${fixedCharge.is_paused ? 'line-through' : ''}`}>
-          {formatEuros(fixedCharge.amount_cents)}
-        </p>
-        {fixedCharge.is_paused && (
-          <p className="text-xs font-semibold text-muted">En pause</p>
-        )}
-      </div>
+      <p
+        className={`shrink-0 font-title text-lg ${
+          fixedCharge.is_paused ? 'text-muted line-through' : ''
+        }`}
+      >
+        {formatEuros(fixedCharge.amount_cents)}
+      </p>
     </div>
+  )
+}
+
+/** La petite page de calendrier : le jour du prélèvement sous une bande verte */
+function DebitDayTile({ day, isPaused }: { day: number; isPaused: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`flex h-11 w-10.5 shrink-0 flex-col overflow-hidden rounded-lg border border-line ${
+        isPaused ? 'opacity-50' : ''
+      }`}
+    >
+      <span className="h-3 bg-brand" />
+      <span className="flex flex-1 items-center justify-center font-title text-lg">
+        {day}
+      </span>
+    </span>
   )
 }

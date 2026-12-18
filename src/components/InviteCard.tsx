@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { CopyIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 
 export function InviteCard() {
@@ -30,38 +31,49 @@ export function InviteCard() {
   }
 
   return (
-    <section className="mt-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5">
+    <section className="mt-6 rounded-lg border border-line bg-surface p-4">
       <h2 className="font-semibold">Inviter quelqu'un</h2>
+      <p className="text-sm text-muted">
+        Donne ce code à la personne. Il ne sert qu'une fois et reste valable 7 jours.
+      </p>
 
       {code && (
-        <>
-          <p className="text-center font-title text-3xl tracking-widest">{code}</p>
-          <p className="text-center text-[13px] text-muted">
-            Valable 7 jours, pour une seule personne
-          </p>
+        <div className="mt-3 flex items-center gap-2.5 rounded-lg border-[1.5px] border-dashed border-line bg-background px-3.5 py-3">
+          <p className="flex-1 font-title text-[26px] tracking-[.14em]">{code}</p>
           <button
             type="button"
             onClick={handleCopy}
-            className="h-13 rounded-lg bg-brand font-bold text-on-brand"
+            className="flex h-10 items-center gap-1.5 rounded-lg bg-brand-soft px-3 text-sm font-bold text-brand"
           >
-            {copied ? 'Copié !' : 'Copier le code'}
+            <CopyIcon size={16} weight="bold" />
+            {copied ? 'Copié !' : 'Copier'}
           </button>
-        </>
+        </div>
       )}
 
       {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
           {error}
         </p>
       )}
 
-      <button
-        type="button"
-        onClick={handleCreate}
-        className="h-13 rounded-lg border-2 border-brand font-bold text-brand"
-      >
-        {code ? 'Générer un autre code' : "Créer un code d'invitation"}
-      </button>
+      {code ? (
+        <button
+          type="button"
+          onClick={handleCreate}
+          className="mt-2 py-2 text-sm font-semibold text-brand"
+        >
+          Générer un autre code
+        </button>
+      ) : (
+        <button
+          type="button"
+          onClick={handleCreate}
+          className="mt-3 h-13 w-full rounded-lg border-[1.5px] border-brand font-bold text-brand"
+        >
+          Créer un code d'invitation
+        </button>
+      )}
     </section>
   )
 }

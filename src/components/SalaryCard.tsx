@@ -1,5 +1,6 @@
 import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { WalletIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 
@@ -26,6 +27,8 @@ export function SalaryCard({
   const [amount, setAmount] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  // Vrai quand on a demandé à taper un autre montant
+  const [isTypingAmount, setIsTypingAmount] = useState(false)
 
   const salaries = useQuery({
     queryKey: ['salaries', householdId, periodStart],
@@ -76,6 +79,7 @@ export function SalaryCard({
       return
     }
     setAmount('')
+    setIsTypingAmount(false)
     await salaries.refetch()
     await queryClient.invalidateQueries({ queryKey: ['savings'] })
     await queryClient.invalidateQueries({ queryKey: ['salary-reminder'] })
@@ -107,36 +111,71 @@ export function SalaryCard({
   // Tant que je n'ai pas saisi mon salaire, on me propose celui de la période d'avant
   const proposedSalary = hasMySalary ? null : previousSalary.data
 
+  // Le champ de saisie n'apparaît que lorsqu'il sert : pas encore de salaire ni de
+  // proposition, ou bien on a demandé un autre montant
+  const showForm = isTypingAmount || (!hasMySalary && !proposedSalary)
+
   return (
-    <section className="mt-4 rounded-lg border border-line bg-surface p-5">
-      <h2 className="font-semibold">Revenu du foyer</h2>
-      <p className="mt-1 font-title text-3xl">{formatEuros(totalCents)}</p>
+    <>
+      <section className="mt-4 rounded-lg border border-line bg-surface px-4 pt-4 pb-1">
+        <h2 className="text-[15px] text-muted">Revenu du foyer</h2>
+        <p className="mt-0.5 mb-1.5 font-title text-4xl">{formatEuros(totalCents)}</p>
 
-      <ul className="mt-3 divide-y divide-line">
-        {salaries.data.map((salary) => (
-          <li key={salary.user_id} className="flex justify-between gap-3 py-3">
-            <span>{salary.member.display_name}</span>
-            <span className="font-bold">{formatEuros(salary.amount_cents)}</span>
-          </li>
-        ))}
-      </ul>
+        <ul className="divide-y divide-line border-t border-line">
+          {salaries.data.map((salary) => (
+            <li key={salary.user_id} className="flex justify-between gap-3 py-2.5">
+              <span>
+                {salary.member.display_name}
+                {salary.user_id === userId && <span className="text-muted"> (toi)</span>}
+              </span>
+              <span className="font-title text-lg">
+                {formatEuros(salary.amount_cents)}
+              </span>
+            </li>
+          ))}
+        </ul>
 
-      {proposedSalary && (
-        <div className="mt-3 flex flex-col gap-3 rounded-lg bg-warning-soft p-4">
-          <p className="font-semibold">Confirme ton salaire</p>
-          <p className="text-sm">
-            La période dernière, tu as gagné {formatEuros(proposedSalary.amount_cents)}.
-            Est-ce le même montant cette fois ?
-          </p>
+        {hasMySalary && !isTypingAmount && (
           <button
             type="button"
-            disabled={loading}
-            onClick={() => saveSalary(proposedSalary.amount_cents)}
-            className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+            onClick={() => setIsTypingAmount(true)}
+            className="mb-2 py-2 text-sm font-semibold text-brand"
           >
-            Confirmer {formatEuros(proposedSalary.amount_cents)}
+            Modifier mon salaire
           </button>
-        </div>
+        )}
+      </section>
+
+      {proposedSalary && !isTypingAmount && (
+        <section className="mt-3.5 rounded-lg border-[1.5px] border-stamp bg-surface p-4">
+          <div className="flex gap-3">
+            <WalletIcon size={22} className="shrink-0 text-brand" />
+            <div>
+              <p className="font-semibold">Confirmer ton salaire</p>
+              <p className="text-sm text-muted">
+                La période dernière, tu as gagné{' '}
+                {formatEuros(proposedSalary.amount_cents)}.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3.5 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={() => saveSalary(proposedSalary.amount_cents)}
+              className="h-12 rounded-lg bg-brand text-[15px] font-bold text-on-brand disabled:opacity-60"
+            >
+              {formatEuros(proposedSalary.amount_cents)}, c'est ça
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsTypingAmount(true)}
+              className="h-12 rounded-lg border border-line text-[15px] font-semibold"
+            >
+              Autre montant
+            </button>
+          </div>
+        </section>
       )}
 
       {previousSalary.isError && (
@@ -145,36 +184,56 @@ export function SalaryCard({
         </p>
       )}
 
-      <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-semibold">
-            {hasMySalary ? 'Modifier mon salaire net' : 'Mon salaire net'}
-          </span>
-          <input
-            type="text"
-            inputMode="decimal"
-            required
-            placeholder="2150"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            className="h-13 rounded-lg border border-line bg-background px-4 text-base"
-          />
-        </label>
-
-        {error && (
-          <p role="alert" className="text-sm font-medium text-danger">
-            {error}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+      {showForm && (
+        <form
+          onSubmit={handleSubmit}
+          className="mt-3.5 flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
         >
-          {loading ? 'Patiente…' : 'Enregistrer mon salaire'}
-        </button>
-      </form>
-    </section>
+          <label className="flex flex-col gap-1.5">
+            <span className="text-[15px] font-semibold text-muted">Mon salaire net</span>
+            <input
+              type="text"
+              inputMode="decimal"
+              required
+              autoFocus={isTypingAmount}
+              placeholder="2150"
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              className="h-13 rounded-lg border border-line bg-background px-4 text-base"
+            />
+          </label>
+
+          {error && (
+            <p role="alert" className="text-sm font-medium text-danger">
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={!canSubmit}
+            className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+          >
+            {loading ? 'Patiente…' : 'Enregistrer mon salaire'}
+          </button>
+          {isTypingAmount && (
+            <button
+              type="button"
+              onClick={() => setIsTypingAmount(false)}
+              className="h-11 font-semibold text-muted"
+            >
+              Annuler
+            </button>
+          )}
+        </form>
+      )}
+
+      {/* L'erreur du bouton « c'est ça », quand le formulaire est caché */}
+      {error && !showForm && (
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </>
   )
 }

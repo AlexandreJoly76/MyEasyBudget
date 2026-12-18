@@ -66,16 +66,16 @@ export function MembersCard({ householdId, userId, isMainManager }: MembersCardP
   }
 
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-      <h2 className="font-semibold">Membres du foyer</h2>
+    <section>
+      <h2 className="mt-6 mb-1.5 font-title text-[22px]">Membres</h2>
       {isMainManager && (
-        <p className="mt-1 text-sm text-muted">
+        <p className="mb-2 text-sm text-muted">
           Un co-gestionnaire peut tout modifier et supprimer, comme toi. Lui seul ne peut
           pas changer les rôles.
         </p>
       )}
 
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
         {members.data.map((member) => {
           const isMe = member.user_id === userId
           // Le gestionnaire peut changer le rôle de tout le monde, sauf le sien
@@ -83,16 +83,21 @@ export function MembersCard({ householdId, userId, isMainManager }: MembersCardP
           const isChanging = changingUserId === member.user_id
 
           return (
-            <li
-              key={member.user_id}
-              className="flex items-center justify-between gap-3 py-3"
-            >
-              <div>
-                <p className="font-medium">
+            <li key={member.user_id} className="flex items-center gap-3 py-3">
+              <span
+                aria-hidden="true"
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-lg text-brand"
+              >
+                {member.profile.display_name.charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">
                   {member.profile.display_name}
                   {isMe && <span className="text-muted"> (toi)</span>}
                 </p>
-                <p className="text-sm text-muted">{getRoleLabel(member.role)}</p>
+                <p className="text-sm text-muted first-letter:uppercase">
+                  {getRoleLabel(member.role)}
+                </p>
               </div>
 
               {canChangeRole && member.role === 'member' && (
