@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 43 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 44 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 19 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
@@ -17,7 +17,7 @@ actuel, Young Serif pour titres et montants, Onest pour le texte, coins de 8 px,
 sur l'accueil). Plan : 42 polices et coins, 43 accueil, 44 enveloppes en cartes, 45 nouvelle dépense,
 46 finitions (bouton « + » jaune, titres).
 
-Prochaine étape : 44, l'écran Enveloppes en cartes avec leur rabat coloré.
+Prochaine étape : 45, la nouvelle dépense (grand montant, pastilles d'enveloppes).
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
 Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d'envoi de mails atteinte.
@@ -65,6 +65,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 41 | Charges fixes : modifier, mettre en pause (hors calculs), rattacher à une enveloppe (rangement, hors jauge) |
 | 42 | Refonte, bases : polices Young Serif (titres, montants) et Onest, coins de 8 px partout |
 | 43 | Refonte, accueil : carte en enveloppe (rabat, tampon des jours restants), rappels regroupés dans une liste « À faire » |
+| 44 | Refonte, enveloppes : total de la période, grille de cartes avec rabat dans la couleur de l'enveloppe |
 
 ## Provisoire
 

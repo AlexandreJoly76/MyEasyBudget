@@ -6,6 +6,7 @@ import { getEnvelopeStatus } from '../lib/envelope'
 import { EnvelopeEditForm } from './EnvelopeEditForm'
 import { NewEnvelopeForm } from './NewEnvelopeForm'
 import { EnvelopeIcon } from './EnvelopeIcon'
+import { getEnvelopeColorClasses } from '../lib/envelopeStyle'
 
 type Envelope = {
   id: string
@@ -109,19 +110,48 @@ export function EnvelopesCard({
   // Un membre n'a rien à voir tant que le gestionnaire n'a pas créé d'enveloppe
   if (envelopes.data.length === 0 && !isManager) return null
 
+  // Le total de la période : tout ce qui a été dépensé, comparé aux budgets prévus
+  let spentTotalCents = 0
+  let budgetTotalCents = 0
+  for (const envelope of envelopes.data) {
+    spentTotalCents += envelope.spentCents
+    if (envelope.budgetCents !== null) {
+      budgetTotalCents += envelope.budgetCents
+    }
+  }
+
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-      <h2 className="font-semibold">Enveloppes</h2>
+    <section className="mt-6">
+      <h2 className="font-title text-2xl">Enveloppes</h2>
 
       {envelopes.data.length === 0 && (
         <p className="mt-3 text-sm text-muted">Aucune enveloppe pour l'instant.</p>
       )}
 
-      <ul className="mt-3 flex flex-col gap-4">
+      {envelopes.data.length > 0 && (
+        <div className="mt-3">
+          <p className="text-sm text-muted">Dépensé sur la période</p>
+          <p className="mt-1 flex items-baseline gap-2">
+            <span className="font-title text-4xl">{formatEuros(spentTotalCents)}</span>
+            {budgetTotalCents > 0 && (
+              <span className="text-muted">sur {formatEuros(budgetTotalCents)}</span>
+            )}
+          </p>
+          {budgetTotalCents > 0 && (
+            <Gauge spentCents={spentTotalCents} budgetCents={budgetTotalCents} />
+          )}
+        </div>
+      )}
+
+      {/* Deux enveloppes par ligne ; celle qu'on modifie prend toute la largeur */}
+      <ul className="mt-5 grid grid-cols-2 gap-3">
         {envelopes.data.map((envelope) => {
           if (envelope.id === editingId) {
             return (
-              <li key={envelope.id}>
+              <li
+                key={envelope.id}
+                className="col-span-2 rounded-lg border border-line bg-surface p-4"
+              >
                 <EnvelopeEditForm
                   envelope={envelope}
                   onChanged={handleEnvelopesChanged}
@@ -132,50 +162,97 @@ export function EnvelopesCard({
           }
 
           return (
-            <li key={envelope.id} className="flex gap-3">
-              <EnvelopeIcon icon={envelope.icon} color={envelope.color} />
-              <div className="min-w-0 flex-1">
-                <div className="flex justify-between gap-3">
-                  <span className="font-medium">{envelope.name}</span>
-                  <span className="text-sm text-muted">
-                    {formatEuros(envelope.spentCents)}
-                    {envelope.budgetCents !== null &&
-                      ` / ${formatEuros(envelope.budgetCents)}`}
-                  </span>
-                </div>
-                {envelope.budgetCents === null ? (
-                  <p className="text-sm text-muted">Pas de budget</p>
-                ) : (
-                  <Gauge
-                    spentCents={envelope.spentCents}
-                    budgetCents={envelope.budgetCents}
-                  />
-                )}
-                {envelope.fixedCharges.map((fixedCharge) => (
-                  <p key={fixedCharge.id} className="mt-1 text-sm text-muted">
-                    Charge fixe : {fixedCharge.name} ·{' '}
-                    {formatEuros(fixedCharge.amount_cents)}
-                  </p>
-                ))}
-                {isManager && (
-                  <button
-                    type="button"
-                    onClick={() => setEditingId(envelope.id)}
-                    className="py-2 text-sm font-semibold text-brand"
-                  >
-                    Modifier
-                  </button>
-                )}
+            <li
+              key={envelope.id}
+              className="relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface px-3.5 pt-3.5 pb-3"
+            >
+              {/* Le rabat de l'enveloppe, dans sa couleur : un triangle découpé avec clip-path */}
+              <div
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-12 [clip-path:polygon(0_0,100%_0,50%_100%)] ${getEnvelopeColorClasses(envelope.color)}`}
+              />
+              {/* Un cadre de la couleur de la carte détache l'icône du rabat */}
+              <div className="relative mt-2 mb-3 self-center rounded-[14px] bg-surface p-1">
+                <EnvelopeIcon icon={envelope.icon} color={envelope.color} />
               </div>
+
+              <p className="font-semibold">{envelope.name}</p>
+              <EnvelopeAmount
+                spentCents={envelope.spentCents}
+                budgetCents={envelope.budgetCents}
+              />
+              {envelope.budgetCents !== null && (
+                <Gauge
+                  spentCents={envelope.spentCents}
+                  budgetCents={envelope.budgetCents}
+                />
+              )}
+
+              {envelope.fixedCharges.map((fixedCharge) => (
+                <p key={fixedCharge.id} className="mt-2 text-xs text-muted">
+                  Charge fixe : {fixedCharge.name} ·{' '}
+                  {formatEuros(fixedCharge.amount_cents)}
+                </p>
+              ))}
+
+              {isManager && (
+                <button
+                  type="button"
+                  onClick={() => setEditingId(envelope.id)}
+                  className="mt-auto self-start pt-2 text-sm font-semibold text-brand"
+                >
+                  Modifier
+                </button>
+              )}
             </li>
           )
         })}
       </ul>
 
       {isManager && (
-        <NewEnvelopeForm householdId={householdId} onCreated={handleEnvelopesChanged} />
+        <div className="mt-6 rounded-lg border border-line bg-surface p-5">
+          <NewEnvelopeForm householdId={householdId} onCreated={handleEnvelopesChanged} />
+        </div>
       )}
     </section>
+  )
+}
+
+type EnvelopeAmountProps = {
+  spentCents: number
+  budgetCents: number | null
+}
+
+/**
+ * Le montant mis en avant sur la carte :
+ * ce qui reste, ce qui dépasse, ou ce qui a été dépensé quand il n'y a pas de budget.
+ */
+function EnvelopeAmount({ spentCents, budgetCents }: EnvelopeAmountProps) {
+  if (budgetCents === null) {
+    return (
+      <>
+        <p className="mt-1 font-title text-2xl">{formatEuros(spentCents)}</p>
+        <p className="text-sm text-muted">dépensés, sans budget</p>
+      </>
+    )
+  }
+
+  if (spentCents > budgetCents) {
+    return (
+      <>
+        <p className="mt-1 font-title text-2xl text-danger">
+          {formatEuros(spentCents - budgetCents)}
+        </p>
+        <p className="text-sm font-semibold text-danger">de dépassement</p>
+      </>
+    )
+  }
+
+  return (
+    <>
+      <p className="mt-1 font-title text-2xl">{formatEuros(budgetCents - spentCents)}</p>
+      <p className="text-sm text-muted">restent sur {formatEuros(budgetCents)}</p>
+    </>
   )
 }
 
