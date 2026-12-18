@@ -73,7 +73,6 @@ Rien de provisoire pour l'instant.
 - Le gestionnaire peut décaler le début d'une période sans changer le jour de référence.
 - Invitations : liste des codes du gestionnaire (en attente, utilisé par qui), avec `used_by`/`used_at`.
 - Dépenses, limite : modifier une dépense d'une période clôturée ne change pas sa clôture.
-- Empêcher le double-clic sur « Ajouter les enveloppes proposées » (erreur de doublon).
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
 - Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».

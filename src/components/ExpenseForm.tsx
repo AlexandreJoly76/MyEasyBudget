@@ -30,6 +30,7 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
+  const [isAddingDefaults, setIsAddingDefaults] = useState(false)
 
   const categories = useQuery({
     // 'icons' à la fin : d'autres écrans lisent ['categories', householdId]
@@ -51,14 +52,21 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
   const canSubmit = amountCents > 0 && spentOn !== '' && !loading
 
   async function addDefaultCategories() {
+    setIsAddingDefaults(true)
     setError('')
 
-    const { error } = await supabase.from('categories').insert(
+    // upsert + ignoreDuplicates : si les enveloppes existent déjà (deux onglets,
+    // deux gestionnaires en même temps), la base ignore les doublons au lieu de
+    // renvoyer une erreur
+    const { error } = await supabase.from('categories').upsert(
       DEFAULT_CATEGORIES.map((category) => ({
         ...category,
         household_id: householdId,
       })),
+      { onConflict: 'household_id,name', ignoreDuplicates: true },
     )
+
+    setIsAddingDefaults(false)
 
     if (error) {
       setError(error.message)
@@ -148,9 +156,11 @@ export function ExpenseForm({ householdId, isManager }: ExpenseFormProps) {
         <button
           type="button"
           onClick={addDefaultCategories}
-          className="h-13 rounded-2xl border-2 border-brand font-bold text-brand"
+          // Grisé pendant l'envoi : un double-clic n'envoie qu'une seule demande
+          disabled={isAddingDefaults}
+          className="h-13 rounded-2xl border-2 border-brand font-bold text-brand disabled:opacity-60"
         >
-          Ajouter les enveloppes proposées
+          {isAddingDefaults ? 'Patiente…' : 'Ajouter les enveloppes proposées'}
         </button>
       )}
 
