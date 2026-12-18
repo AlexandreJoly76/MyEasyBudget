@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { useProfile } from '../hooks/useProfile'
 import { DISPLAY_NAME_MAX_LENGTH, cleanDisplayName } from '../lib/profile'
 import { ChangePasswordForm } from './ChangePasswordForm'
+import { ThemePicker } from './ThemePicker'
 
 type ProfileScreenProps = {
   userId: string
@@ -68,6 +69,9 @@ export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) 
       </section>
 
       {isChangingPassword && <ChangePasswordForm email={email} />}
+
+      <h2 className="mt-6 mb-1.5 font-title text-[22px]">Apparence</h2>
+      <ThemePicker />
 
       <button
         type="button"

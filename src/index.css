@@ -22,27 +22,30 @@
   --c-on-stamp: #3d2f00; /* texte ou icône posé sur ce jaune */
 }
 
-/* 2. Les mêmes couleurs en mode sombre : seules les valeurs changent */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --c-background: #0d1412;
-    --c-surface: #16201d;
-    --c-ink: #eaf3ef;
-    --c-muted: #a6b8b0;
-    --c-line: #25322e;
-    --c-brand: #4fd1b5;
-    --c-brand-soft: #1f3a33;
-    --c-on-brand: #06241d;
-    --c-hero: #0f4a3f;
-    --c-hero-muted: #c4e6dc;
-    --c-on-hero: #ffffff;
-    --c-warning: #f0a64a;
-    --c-warning-soft: #3a2a12;
-    --c-danger: #ffb59b;
-    --c-stamp: #f4c21b;
-    --c-on-stamp: #3d2f00;
-  }
+/* 2. Les mêmes couleurs en mode sombre : seules les valeurs changent.
+      data-theme est posé sur <html> par index.html puis par src/lib/theme.ts,
+      selon le choix fait dans le profil (ou le réglage du téléphone). */
+:root[data-theme='dark'] {
+  --c-background: #0d1412;
+  --c-surface: #16201d;
+  --c-ink: #eaf3ef;
+  --c-muted: #a6b8b0;
+  --c-line: #25322e;
+  --c-brand: #4fd1b5;
+  --c-brand-soft: #1f3a33;
+  --c-on-brand: #06241d;
+  --c-hero: #0f4a3f;
+  --c-hero-muted: #c4e6dc;
+  --c-on-hero: #ffffff;
+  --c-warning: #f0a64a;
+  --c-warning-soft: #3a2a12;
+  --c-danger: #ffb59b;
+  --c-stamp: #f4c21b;
+  --c-on-stamp: #3d2f00;
 }
+
+/* Les classes dark: de Tailwind (couleurs des enveloppes) suivent le même choix */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* 3. On donne ces couleurs et ces polices à Tailwind, qui crée les classes
       bg-surface, text-muted, border-line, font-title, etc. */

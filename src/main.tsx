@@ -4,8 +4,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter } from 'react-router'
 import './index.css'
 import App from './App.tsx'
+import { followSystemTheme } from './lib/theme'
 
 const queryClient = new QueryClient()
+
+followSystemTheme()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

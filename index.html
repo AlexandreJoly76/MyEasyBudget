@@ -9,6 +9,19 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>MyEasyBudget</title>
+    <!-- Pose le thème avant l'affichage, pour éviter un flash clair en mode sombre.
+         Même règle que src/lib/theme.ts, qui prend le relais ensuite. -->
+    <script>
+      if (
+        localStorage.getItem('theme') === 'dark' ||
+        (localStorage.getItem('theme') !== 'light' &&
+          matchMedia('(prefers-color-scheme: dark)').matches)
+      ) {
+        document.documentElement.dataset.theme = 'dark'
+      } else {
+        document.documentElement.dataset.theme = 'light'
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
