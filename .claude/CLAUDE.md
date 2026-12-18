@@ -2,7 +2,7 @@
 
 Application web (mobile d'abord) de budget partagé entre les membres d'un foyer.
 React 19 + TypeScript + Vite, Tailwind 4, TanStack Query, React Router (mode déclaratif), Supabase (Auth + Postgres), déployée sur Vercel.
-Les écrans (`/`, `/ajouter`, `/enveloppes`, `/epargne`, `/foyer`) sont déclarés dans `src/App.tsx`.
+Les écrans (`/`, `/historique`, `/ajouter`, `/enveloppes`, `/epargne`, `/foyer`, `/cloture`, `/profil`) sont déclarés dans `src/App.tsx`.
 
 ## Principes de développement (obligatoires)
 

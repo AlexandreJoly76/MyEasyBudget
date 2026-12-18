@@ -21,6 +21,9 @@ import { ExpenseHistory } from './components/ExpenseHistory'
 import { EnvelopesCard } from './components/EnvelopesCard'
 import { SavingsAccount } from './components/SavingsAccount'
 import { BottomNav } from './components/BottomNav'
+import { LogoutButton } from './components/LogoutButton'
+import { ProfileButton } from './components/ProfileButton'
+import { ProfileScreen } from './components/ProfileScreen'
 
 function App() {
   const [session, setSession] = useState<Session | null>(null)
@@ -89,13 +92,19 @@ function AuthenticatedApp({ session }: { session: Session }) {
   return (
     <>
       <main className="mx-auto min-h-svh max-w-md px-5 pt-12 pb-32">
-        <p className="text-sm font-medium text-muted">
-          {formatShortDay(period.start)} – {formatShortDay(period.end)} ·{' '}
-          {period.daysLeft} {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
-        </p>
-        <h1 className="font-title text-3xl font-bold tracking-tight">
-          {membership.data.household.name}
-        </h1>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-sm font-medium text-muted">
+              {formatShortDay(period.start)} – {formatShortDay(period.end)} ·{' '}
+              {period.daysLeft}{' '}
+              {period.daysLeft === 1 ? 'jour restant' : 'jours restants'}
+            </p>
+            <h1 className="font-title text-3xl font-bold tracking-tight">
+              {membership.data.household.name}
+            </h1>
+          </div>
+          <ProfileButton userId={session.user.id} />
+        </div>
 
         <Routes>
           <Route
@@ -165,12 +174,17 @@ function AuthenticatedApp({ session }: { session: Session }) {
                 />
                 <FixedChargesCard householdId={householdId} isManager={isManager} />
                 {isManager && <InviteCard />}
-
-                <p className="mt-6 text-sm text-muted">
-                  Connecté : {session.user.email} · {roleLabel}
-                </p>
-                <LogoutButton />
               </>
+            }
+          />
+          <Route
+            path="/profil"
+            element={
+              <ProfileScreen
+                userId={session.user.id}
+                email={session.user.email ?? ''}
+                roleLabel={roleLabel}
+              />
             }
           />
           <Route
@@ -190,18 +204,6 @@ function AuthenticatedApp({ session }: { session: Session }) {
 
       <BottomNav />
     </>
-  )
-}
-
-function LogoutButton() {
-  return (
-    <button
-      type="button"
-      onClick={() => supabase.auth.signOut()}
-      className="mt-2 text-sm font-bold text-brand"
-    >
-      Se déconnecter
-    </button>
   )
 }
 

@@ -7,8 +7,8 @@ Dernière mise à jour : 2026-12-15
 
 ## Où on en est
 
-Les étapes 1 à 34 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
-Les 11 migrations sont appliquées sur Supabase.
+Les étapes 1 à 35 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les 12 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
@@ -48,6 +48,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 | 32 | Historique des dépenses : par jour, filtres période / enveloppe / personne, ligne partagée `ExpenseRow` |
 | 33 | Mot de passe oublié : lien par mail, écran « Nouveau mot de passe » (`PASSWORD_RECOVERY`) |
 | 34 | PWA : manifeste, icônes « MEB » (192, 512 any + maskable, Apple 180), sans service worker |
+| 35 | Page Profil : pseudo (`display_name` seule colonne modifiable), compte, changement de mot de passe, pastille dans l'en-tête |
 
 ## Provisoire
 
@@ -68,8 +69,9 @@ Rien de provisoire pour l'instant.
 - Enveloppes, limite : une enveloppe qui contient des dépenses ne se supprime pas (pas d'archivage).
 - Épargne, suite : versements libres hors clôture (prime, cadeau…).
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
-- Mots de passe, suite : bouton « Changer mon mot de passe » dans Foyer (recharger la page pendant
-  « Nouveau mot de passe » ramène à l'accueil sans changement).
+- Mot de passe oublié : recharger la page pendant « Nouveau mot de passe » ramène à l'accueil
+  sans changement.
+- Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
   par heure, et seulement aux membres de l'équipe Supabase.
 - Types Supabase générés, temps réel.
