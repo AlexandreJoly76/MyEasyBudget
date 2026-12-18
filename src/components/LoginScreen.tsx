@@ -28,7 +28,13 @@ export function LoginScreen() {
     const { data, error } =
       mode === 'signIn'
         ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password })
+        : await supabase.auth.signUp({
+            email,
+            password,
+            // Le lien du mail de confirmation ramène sur l'appli d'où l'on s'inscrit
+            // (localhost en développement, Vercel en ligne), pas sur la « Site URL »
+            options: { emailRedirectTo: window.location.origin },
+          })
 
     setLoading(false)
 

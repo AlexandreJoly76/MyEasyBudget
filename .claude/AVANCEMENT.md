@@ -14,6 +14,9 @@ L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 
 
 Prochaine étape : à choisir dans « À faire plus tard ».
 
+À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
+Site URL et Redirect URLs réglées dans Supabase). Pas encore testé : limite d'envoi de mails atteinte.
+
 Relecture complète du projet faite le 2026-12-15 selon les principes de développement :
 corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isManager` dans `App.tsx`).
 
