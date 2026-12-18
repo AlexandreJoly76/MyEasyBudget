@@ -82,7 +82,7 @@ export function SalaryReminder({
         <circle cx="12" cy="12" r="2.5" />
       </svg>
       <span className="flex flex-1 flex-col">
-        <span className="font-semibold">Confirme ton salaire</span>
+        <span className="font-semibold">Confirmer ton salaire</span>
         <span className="text-sm text-muted">{hint}</span>
       </span>
       <svg

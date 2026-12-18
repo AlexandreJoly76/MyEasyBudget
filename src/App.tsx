@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { supabase } from './lib/supabase'
 import { getDaysLeftLabel, getPeriod, listPastPeriods } from './lib/period'
 import { formatShortDay } from './lib/day'
@@ -20,6 +20,7 @@ import { InviteCard } from './components/InviteCard'
 import { MembersCard } from './components/MembersCard'
 import { ExpenseForm } from './components/ExpenseForm'
 import { ExpenseList } from './components/ExpenseList'
+import { EnvelopesSummary } from './components/EnvelopesSummary'
 import { ExpenseHistory } from './components/ExpenseHistory'
 import { EnvelopesCard } from './components/EnvelopesCard'
 import { SavingsAccount } from './components/SavingsAccount'
@@ -57,6 +58,7 @@ function App() {
 function AuthenticatedApp({ session }: { session: Session }) {
   const [today] = useState(() => new Date())
   const membership = useMembership(session.user.id)
+  const location = useLocation()
   // Avant les « return » ci-dessous : un hook doit être appelé à chaque affichage
   useRealtimeRefresh(membership.data?.household_id)
 
@@ -101,8 +103,10 @@ function AuthenticatedApp({ session }: { session: Session }) {
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">
-              {formatShortDay(period.start)} – {formatShortDay(period.end)} ·{' '}
-              {period.daysLeft} {getDaysLeftLabel(period.daysLeft)}
+              {formatShortDay(period.start)} – {formatShortDay(period.end)}
+              {/* Sur l'accueil, les jours restants sont déjà dans le tampon de l'enveloppe */}
+              {location.pathname !== '/' &&
+                ` · ${period.daysLeft} ${getDaysLeftLabel(period.daysLeft)}`}
             </p>
             <h1 className="font-title text-3xl tracking-tight">
               {membership.data.household.name}
@@ -140,11 +144,12 @@ function AuthenticatedApp({ session }: { session: Session }) {
                     previousPeriodStart={period.previousStart}
                   />
                 </section>
-                <ExpenseList
+                <EnvelopesSummary
                   householdId={householdId}
-                  userId={session.user.id}
-                  isManager={isManager}
+                  periodStart={period.start}
+                  periodEnd={period.end}
                 />
+                <ExpenseList householdId={householdId} />
               </>
             }
           />

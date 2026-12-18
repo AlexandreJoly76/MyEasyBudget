@@ -1,16 +1,16 @@
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
-import { EXPENSE_COLUMNS, ExpenseRow, type Expense } from './ExpenseRow'
+import { formatEuros } from '../lib/money'
+import { formatRelativeDay, toLocalIsoDay } from '../lib/day'
+import { EXPENSE_COLUMNS, type Expense } from './ExpenseRow'
+import { EnvelopeIcon } from './EnvelopeIcon'
 
-type ExpenseListProps = {
-  householdId: string
-  userId: string
-  isManager: boolean
-}
+/** Les 5 dernières dépenses du foyer, sur l'accueil. On les modifie depuis l'Historique. */
+export function ExpenseList({ householdId }: { householdId: string }) {
+  const [today] = useState(() => toLocalIsoDay(new Date()))
 
-/** Les 20 dernières dépenses du foyer, sur l'accueil */
-export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps) {
   const expenses = useQuery({
     queryKey: ['expenses', householdId],
     queryFn: async () => {
@@ -20,7 +20,7 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
         .eq('household_id', householdId)
         .order('spent_on', { ascending: false })
         .order('created_at', { ascending: false })
-        .limit(20)
+        .limit(5)
         .overrideTypes<Expense[], { merge: false }>()
       if (error) throw error
       return data
@@ -38,29 +38,49 @@ export function ExpenseList({ householdId, userId, isManager }: ExpenseListProps
   }
 
   return (
-    <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold">Dernières dépenses</h2>
+    <section className="mt-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-title text-2xl">Dernières dépenses</h2>
         <Link to="/historique" className="py-2 text-sm font-bold text-brand">
-          Tout l'historique ›
+          Historique
         </Link>
       </div>
 
       {expenses.data.length === 0 && (
-        <p className="mt-3 text-sm text-muted">Aucune dépense pour le moment.</p>
+        <p className="mt-2 text-sm text-muted">Aucune dépense pour le moment.</p>
       )}
 
-      <ul className="divide-y divide-line">
-        {expenses.data.map((expense) => (
-          <ExpenseRow
-            key={expense.id}
-            householdId={householdId}
-            expense={expense}
-            canChange={isManager || expense.created_by === userId}
-            showDay={true}
-          />
-        ))}
-      </ul>
+      {expenses.data.length > 0 && (
+        <ul className="mt-2 divide-y divide-line rounded-lg border border-line bg-surface px-4">
+          {expenses.data.map((expense) => {
+            // La note dit le mieux ce qu'était la dépense (« Lidl ») ; à défaut, l'enveloppe
+            let title = expense.category.name
+            if (expense.note) {
+              title = expense.note
+            }
+            const authorName = expense.author?.display_name ?? 'Ancien membre'
+
+            return (
+              <li key={expense.id} className="flex items-center gap-3 py-3">
+                <EnvelopeIcon
+                  icon={expense.category.icon}
+                  color={expense.category.color}
+                  size="small"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold">{title}</p>
+                  <p className="text-sm text-muted">
+                    {formatRelativeDay(expense.spent_on, today)}, {authorName}
+                  </p>
+                </div>
+                <p className="shrink-0 font-title text-lg">
+                  −{formatEuros(expense.amount_cents)}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

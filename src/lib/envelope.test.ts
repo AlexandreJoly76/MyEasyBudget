@@ -4,6 +4,7 @@ import {
   describeEnvelopeError,
   describeRemainingAfterExpense,
   getEnvelopeStatus,
+  pickEnvelopesToWatch,
 } from './envelope'
 
 // Budget de 400 € pour tous les tests
@@ -79,5 +80,30 @@ describe('describeRemainingAfterExpense', () => {
 
   it('ne dit rien pour une enveloppe sans budget', () => {
     expect(describeRemainingAfterExpense('Logement', null, 0, 2450)).toBeNull()
+  })
+})
+
+describe('pickEnvelopesToWatch', () => {
+  const courses = { name: 'Courses', budgetCents: 60000, spentCents: 31240 } // 52 %
+  const sante = { name: 'Santé', budgetCents: 8000, spentCents: 9450 } // 118 %
+  const loisirs = { name: 'Loisirs', budgetCents: 15000, spentCents: 4100 } // 27 %
+  const logement = { name: 'Logement', budgetCents: null, spentCents: 0 }
+
+  it('met les enveloppes les plus entamées en premier', () => {
+    const picked = pickEnvelopesToWatch([courses, loisirs, sante], 4)
+    expect(picked.map((envelope) => envelope.name)).toEqual([
+      'Santé',
+      'Courses',
+      'Loisirs',
+    ])
+  })
+
+  it('laisse de côté les enveloppes sans budget', () => {
+    const picked = pickEnvelopesToWatch([logement, courses], 4)
+    expect(picked.map((envelope) => envelope.name)).toEqual(['Courses'])
+  })
+
+  it('en garde au plus le nombre demandé', () => {
+    expect(pickEnvelopesToWatch([courses, loisirs, sante], 2)).toHaveLength(2)
   })
 })

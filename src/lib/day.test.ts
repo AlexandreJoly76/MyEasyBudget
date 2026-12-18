@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { formatDayWithWeekday, formatShortDay, toLocalIsoDay } from './day'
+import {
+  formatDayWithWeekday,
+  formatRelativeDay,
+  formatShortDay,
+  toLocalIsoDay,
+} from './day'
 
 describe('formatShortDay', () => {
   it('affiche le jour et le mois abrégé', () => {
@@ -24,5 +29,20 @@ describe('toLocalIsoDay', () => {
 describe('formatDayWithWeekday', () => {
   it('ajoute le jour de la semaine', () => {
     expect(formatDayWithWeekday('2026-12-14')).toBe('lun. 14 déc.')
+  })
+})
+
+describe('formatRelativeDay', () => {
+  it("dit « Aujourd'hui » pour le jour même", () => {
+    expect(formatRelativeDay('2026-12-18', '2026-12-18')).toBe("Aujourd'hui")
+  })
+
+  it('dit « Hier » pour la veille, même en changeant de mois', () => {
+    expect(formatRelativeDay('2026-12-17', '2026-12-18')).toBe('Hier')
+    expect(formatRelativeDay('2026-11-30', '2026-12-01')).toBe('Hier')
+  })
+
+  it('donne le jour de la semaine pour les jours plus anciens', () => {
+    expect(formatRelativeDay('2026-12-14', '2026-12-18')).toBe('lun. 14 déc.')
   })
 })

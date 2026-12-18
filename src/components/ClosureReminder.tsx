@@ -27,10 +27,12 @@ export function ClosureReminder({ householdId, pastPeriods }: ClosureReminderPro
   )
   if (unclosedPeriods.length === 0) return null
 
-  let title = `${unclosedPeriods.length} périodes ne sont pas clôturées`
+  let title = `Clôturer ${unclosedPeriods.length} périodes`
+  let hint = 'Pas encore faites'
   if (unclosedPeriods.length === 1) {
     const period = unclosedPeriods[0]
-    title = `Du ${formatShortDay(period.start)} au ${formatShortDay(period.end)} : pas encore clôturée`
+    title = 'Clôturer la période'
+    hint = `Du ${formatShortDay(period.start)} au ${formatShortDay(period.end)}, pas encore fait`
   }
 
   return (
@@ -47,16 +49,14 @@ export function ClosureReminder({ householdId, pastPeriods }: ClosureReminderPro
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
-        className="shrink-0 text-warning"
+        className="shrink-0 text-brand"
       >
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 2" />
       </svg>
       <span className="flex flex-1 flex-col">
         <span className="font-semibold">{title}</span>
-        <span className="text-sm text-muted">
-          Fais le bilan et mets de côté ce qui reste
-        </span>
+        <span className="text-sm text-muted">{hint}</span>
       </span>
       <svg
         width="18"

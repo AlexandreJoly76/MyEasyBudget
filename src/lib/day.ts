@@ -30,3 +30,23 @@ export function formatDayWithWeekday(day: string): string {
     timeZone: 'UTC',
   })
 }
+
+/**
+ * Formate un jour par rapport à aujourd'hui : « Aujourd'hui », « Hier »,
+ * sinon le jour avec le jour de la semaine (« lun. 14 déc. »).
+ * Les deux jours sont au format de la base : "2026-12-14".
+ */
+export function formatRelativeDay(day: string, today: string): string {
+  if (day === today) {
+    return "Aujourd'hui"
+  }
+
+  // La veille d'aujourd'hui, calculée en UTC comme les autres jours de la base
+  const yesterday = new Date(today)
+  yesterday.setUTCDate(yesterday.getUTCDate() - 1)
+  if (day === yesterday.toISOString().slice(0, 10)) {
+    return 'Hier'
+  }
+
+  return formatDayWithWeekday(day)
+}

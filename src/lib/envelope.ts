@@ -72,3 +72,24 @@ export function describeRemainingAfterExpense(
     isOver: false,
   }
 }
+
+/**
+ * Les enveloppes à surveiller sur l'accueil : seulement celles qui ont un budget,
+ * les plus entamées en premier (en part du budget), et au plus `count` enveloppes.
+ */
+export function pickEnvelopesToWatch<
+  T extends { budgetCents: number | null; spentCents: number },
+>(envelopes: T[], count: number): T[] {
+  const withBudget = envelopes.filter((envelope) => envelope.budgetCents !== null)
+
+  // La part du budget déjà dépensée : 0,5 = la moitié. Un budget de 0 € compte comme épuisé.
+  function usedShare(envelope: T): number {
+    if (envelope.budgetCents === null || envelope.budgetCents === 0) {
+      return Infinity
+    }
+    return envelope.spentCents / envelope.budgetCents
+  }
+
+  const mostUsedFirst = [...withBudget].sort((a, b) => usedShare(b) - usedShare(a))
+  return mostUsedFirst.slice(0, count)
+}

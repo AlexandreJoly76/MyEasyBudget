@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { formatAmount, formatEuros } from '../lib/money'
+import { formatEuros } from '../lib/money'
 import { computeSavings } from '../lib/savings'
 import { getDaysLeftLabel } from '../lib/period'
 
@@ -94,11 +94,8 @@ export function SavingsCard({
       <p className="relative text-[15px] font-semibold text-hero-muted">
         Potentiellement économisable
       </p>
-      <p className="relative mt-12 flex items-baseline gap-2 font-title">
-        <span className="text-5xl tracking-tight">
-          {formatAmount(savings.data.remainingCents)}
-        </span>
-        <span className="text-3xl text-hero-muted">€</span>
+      <p className="relative mt-12 font-title text-5xl tracking-tight">
+        {formatEuros(savings.data.remainingCents)}
       </p>
       <p className="relative mt-5 flex items-center justify-between gap-3 border-t border-dashed border-on-hero/35 pt-3 text-sm text-hero-muted">
         Minimum si chaque enveloppe est respectée
