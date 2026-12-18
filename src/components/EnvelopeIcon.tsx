@@ -7,7 +7,7 @@ type EnvelopeIconProps = {
   size?: 'small' | 'normal'
 }
 
-/** L'icône d'une enveloppe : un dessin en deux tons sur une pastille de couleur */
+/** L'icône d'une enveloppe : un dessin au trait sur une pastille de couleur */
 export function EnvelopeIcon({ icon, color, size = 'normal' }: EnvelopeIconProps) {
   const choice = getEnvelopeIcon(icon)
 
@@ -23,7 +23,13 @@ export function EnvelopeIcon({ icon, color, size = 'normal' }: EnvelopeIconProps
       aria-hidden="true"
       className={`flex shrink-0 items-center justify-center ${boxClasses} ${getEnvelopeColorClasses(color)}`}
     >
-      <choice.Icon size={iconSize} weight="duotone" />
+      <choice.Icon size={iconSize} weight="regular" />
     </span>
   )
+}
+
+/** Le dessin seul, sans pastille : il prend la couleur du texte autour */
+export function EnvelopeIconDrawing({ icon, size }: { icon: string; size: number }) {
+  const choice = getEnvelopeIcon(icon)
+  return <choice.Icon size={size} weight="regular" aria-hidden="true" />
 }

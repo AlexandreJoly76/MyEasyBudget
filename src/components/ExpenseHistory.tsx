@@ -100,8 +100,6 @@ export function ExpenseHistory({
 
   return (
     <>
-      <h2 className="mt-6 font-title text-2xl">Historique</h2>
-
       <div className="mt-4 flex flex-col gap-3">
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-semibold">Période</span>

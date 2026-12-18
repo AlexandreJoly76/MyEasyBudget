@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { Navigate, Route, Routes, useLocation } from 'react-router'
 import { supabase } from './lib/supabase'
-import { getDaysLeftLabel, getPeriod, listPastPeriods } from './lib/period'
+import { getPeriod, listPastPeriods } from './lib/period'
+import { getScreenTitle } from './lib/screens'
 import { formatShortDay } from './lib/day'
 import { canManage, getRoleLabel } from './lib/roles'
 import { useMembership } from './hooks/useMembership'
@@ -104,15 +105,13 @@ function AuthenticatedApp({ session }: { session: Session }) {
           <div>
             <p className="text-sm font-medium text-muted">
               {formatShortDay(period.start)} – {formatShortDay(period.end)}
-              {/* Sur l'accueil, les jours restants sont déjà dans le tampon de l'enveloppe */}
-              {location.pathname !== '/' &&
-                ` · ${period.daysLeft} ${getDaysLeftLabel(period.daysLeft)}`}
             </p>
             <h1 className="font-title text-3xl tracking-tight">
-              {membership.data.household.name}
+              {getScreenTitle(location.pathname, membership.data.household.name)}
             </h1>
           </div>
-          <ProfileButton userId={session.user.id} />
+          {/* Pas de bouton profil pendant la saisie d'une dépense, comme sur la maquette */}
+          {location.pathname !== '/ajouter' && <ProfileButton userId={session.user.id} />}
         </div>
 
         <Routes>
@@ -194,7 +193,6 @@ function AuthenticatedApp({ session }: { session: Session }) {
             path="/foyer"
             element={
               <>
-                <h2 className="mt-6 font-title text-2xl">Foyer</h2>
                 <SalaryCard
                   householdId={householdId}
                   userId={session.user.id}

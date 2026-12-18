@@ -2,10 +2,10 @@ import { useState, type SubmitEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
-import { toLocalIsoDay } from '../lib/day'
-import { describeRemainingAfterExpense } from '../lib/envelope'
+import { formatSpentOnLabel, toLocalIsoDay } from '../lib/day'
+import { getRemainingAfterExpense } from '../lib/envelope'
 import { getEnvelopeColorClasses } from '../lib/envelopeStyle'
-import { EnvelopeIcon } from './EnvelopeIcon'
+import { EnvelopeIconDrawing } from './EnvelopeIcon'
 
 // Les enveloppes proposées au gestionnaire, avec leur icône et leur couleur
 const DEFAULT_CATEGORIES = [
@@ -168,12 +168,11 @@ export function ExpenseForm({
 
   if (categories.isPending) return null
 
-  // La phrase « Il restera … dans Courses », quand on connaît tout ce qu'il faut
+  // Pour la phrase « Il restera … dans Courses », quand on connaît tout ce qu'il faut
   const selectedCategory = categories.data?.find((category) => category.id === categoryId)
   let remaining = null
   if (selectedCategory && spentInCategory.data !== undefined) {
-    remaining = describeRemainingAfterExpense(
-      selectedCategory.name,
+    remaining = getRemainingAfterExpense(
       selectedCategory.budget_cents,
       spentInCategory.data,
       amountCents,
@@ -188,9 +187,7 @@ export function ExpenseForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-      <h2 className="font-title text-2xl">Nouvelle dépense</h2>
-
+    <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-4">
       {/* Le montant, écrit en très grand, comme sur un ticket de caisse */}
       <label className="flex flex-col gap-1 border-b border-line pb-3">
         <span className="text-sm font-semibold text-muted">Montant</span>
@@ -213,9 +210,13 @@ export function ExpenseForm({
       {remaining && (
         <p
           role="status"
-          className={`-mt-2 text-sm ${remaining.isOver ? 'font-semibold text-danger' : 'text-muted'}`}
+          className={`-mt-2 text-[15px] ${remaining.isOver ? 'text-danger' : 'text-muted'}`}
         >
-          {remaining.message}
+          <RemainingSentence
+            envelopeName={selectedCategory?.name ?? ''}
+            amountCents={remaining.amountCents}
+            isOver={remaining.isOver}
+          />
         </p>
       )}
 
@@ -253,11 +254,11 @@ export function ExpenseForm({
             aria-pressed={category.id === categoryId}
             onClick={() => setCategoryId(category.id)}
             // Chaque pastille prend la couleur de son enveloppe ; la choisie est entourée
-            className={`flex flex-col items-center justify-center gap-1.5 rounded-lg px-1 py-3 text-sm font-semibold ${getEnvelopeColorClasses(category.color)} ${
+            className={`flex min-h-19.5 flex-col items-center justify-center gap-1.5 rounded-lg px-1.5 py-3 text-sm font-semibold ${getEnvelopeColorClasses(category.color)} ${
               category.id === categoryId ? 'ring-2 ring-current ring-inset' : ''
             }`}
           >
-            <EnvelopeIcon icon={category.icon} color={category.color} size="small" />
+            <EnvelopeIconDrawing icon={category.icon} size={22} />
             <span className="max-w-full truncate">{category.name}</span>
           </button>
         ))}
@@ -281,15 +282,34 @@ export function ExpenseForm({
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-semibold text-muted">Date</span>
+      {/* La date s'affiche en toutes lettres. Le vrai champ date est posé dessus,
+          transparent : le toucher ouvre le calendrier du téléphone. */}
+      <label className="relative flex min-h-11 items-center gap-2.5 text-[15px] text-muted">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <rect x="3.5" y="5" width="17" height="15" rx="2" />
+          <path d="M3.5 10h17M8 3v4M16 3v4" />
+        </svg>
+        <span className="flex-1">{formatSpentOnLabel(spentOn, today)}</span>
+        <span className="text-sm font-semibold text-brand">Changer</span>
         <input
           type="date"
+          aria-label="Date de la dépense"
           required
           max={today}
           value={spentOn}
           onChange={(e) => setSpentOn(e.target.value)}
-          className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
+          onClick={(e) => e.currentTarget.showPicker()}
+          className="absolute inset-0 opacity-0"
         />
       </label>
 
@@ -323,5 +343,34 @@ export function ExpenseForm({
         {submitLabel}
       </button>
     </form>
+  )
+}
+
+type RemainingSentenceProps = {
+  envelopeName: string
+  amountCents: number
+  isOver: boolean
+}
+
+/** « Il restera 263,10 € dans Courses. » ou « Santé dépassera son budget de 39 €. » */
+function RemainingSentence({
+  envelopeName,
+  amountCents,
+  isOver,
+}: RemainingSentenceProps) {
+  if (isOver) {
+    return (
+      <>
+        {envelopeName} dépassera son budget de{' '}
+        <strong className="font-bold">{formatEuros(amountCents)}</strong>.
+      </>
+    )
+  }
+  return (
+    <>
+      Il restera{' '}
+      <strong className="font-bold text-ink">{formatEuros(amountCents)}</strong> dans{' '}
+      {envelopeName}.
+    </>
   )
 }

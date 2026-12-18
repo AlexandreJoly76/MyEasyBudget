@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   budgetTextToCents,
   describeEnvelopeError,
-  describeRemainingAfterExpense,
   getEnvelopeStatus,
+  getRemainingAfterExpense,
   pickEnvelopesToWatch,
 } from './envelope'
 
@@ -55,31 +55,31 @@ describe('describeEnvelopeError', () => {
   })
 })
 
-describe('describeRemainingAfterExpense', () => {
+describe('getRemainingAfterExpense', () => {
   // Courses : 600 € de budget, 312,40 € déjà dépensés
-  it("annonce ce qui restera dans l'enveloppe", () => {
-    expect(describeRemainingAfterExpense('Courses', 60000, 31240, 2450)).toEqual({
-      message: 'Il restera 263,10 € dans Courses.',
+  it("donne ce qui restera dans l'enveloppe", () => {
+    expect(getRemainingAfterExpense(60000, 31240, 2450)).toEqual({
+      amountCents: 26310,
       isOver: false,
     })
   })
 
-  it("annonce 0 € quand la dépense vide juste l'enveloppe", () => {
-    expect(describeRemainingAfterExpense('Courses', 60000, 31240, 28760)).toEqual({
-      message: 'Il restera 0 € dans Courses.',
+  it("donne 0 € quand la dépense vide juste l'enveloppe", () => {
+    expect(getRemainingAfterExpense(60000, 31240, 28760)).toEqual({
+      amountCents: 0,
       isOver: false,
     })
   })
 
-  it('prévient quand la dépense fait dépasser le budget', () => {
-    expect(describeRemainingAfterExpense('Santé', 8000, 7000, 2450)).toEqual({
-      message: 'Santé dépassera son budget de 14,50 €.',
+  it('donne le dépassement quand la dépense fait passer le budget', () => {
+    expect(getRemainingAfterExpense(8000, 7000, 2450)).toEqual({
+      amountCents: 1450,
       isOver: true,
     })
   })
 
-  it('ne dit rien pour une enveloppe sans budget', () => {
-    expect(describeRemainingAfterExpense('Logement', null, 0, 2450)).toBeNull()
+  it('ne donne rien pour une enveloppe sans budget', () => {
+    expect(getRemainingAfterExpense(null, 0, 2450)).toBeNull()
   })
 })
 

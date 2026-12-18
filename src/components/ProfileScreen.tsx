@@ -27,8 +27,6 @@ export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) 
 
   return (
     <>
-      <h2 className="mt-6 font-title text-2xl">Mon profil</h2>
-
       <DisplayNameForm userId={userId} currentName={profile.data.display_name} />
 
       <section className="mt-6 rounded-lg border border-line bg-surface p-5">

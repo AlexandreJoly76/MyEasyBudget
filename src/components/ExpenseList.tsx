@@ -65,7 +65,6 @@ export function ExpenseList({ householdId }: { householdId: string }) {
                 <EnvelopeIcon
                   icon={expense.category.icon}
                   color={expense.category.color}
-                  size="small"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{title}</p>

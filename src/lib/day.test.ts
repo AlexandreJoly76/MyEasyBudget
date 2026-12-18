@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatDayWithWeekday,
   formatRelativeDay,
+  formatSpentOnLabel,
   formatShortDay,
   toLocalIsoDay,
 } from './day'
@@ -44,5 +45,21 @@ describe('formatRelativeDay', () => {
 
   it('donne le jour de la semaine pour les jours plus anciens', () => {
     expect(formatRelativeDay('2026-12-14', '2026-12-18')).toBe('lun. 14 déc.')
+  })
+})
+
+describe('formatSpentOnLabel', () => {
+  it("écrit « Aujourd'hui » puis le jour en toutes lettres", () => {
+    expect(formatSpentOnLabel('2026-12-18', '2026-12-18')).toBe(
+      "Aujourd'hui, vendredi 18 décembre",
+    )
+  })
+
+  it('écrit « Hier » pour la veille', () => {
+    expect(formatSpentOnLabel('2026-12-17', '2026-12-18')).toBe('Hier, jeudi 17 décembre')
+  })
+
+  it('écrit seulement le jour pour une date plus ancienne', () => {
+    expect(formatSpentOnLabel('2026-12-16', '2026-12-18')).toBe('mercredi 16 décembre')
   })
 })

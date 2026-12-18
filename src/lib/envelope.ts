@@ -1,4 +1,4 @@
-import { eurosToCents, formatEuros } from './money'
+import { eurosToCents } from './money'
 
 export type EnvelopeStatus = 'ok' | 'warning' | 'over'
 
@@ -46,31 +46,24 @@ export function describeEnvelopeError(error: { code: string; message: string }):
 }
 
 /**
- * La phrase affichée sous le montant, pendant qu'on saisit une dépense :
- * ce qu'il restera dans l'enveloppe, ou de combien elle dépassera son budget.
+ * Ce que deviendra l'enveloppe choisie, pendant qu'on saisit une dépense :
+ * le montant qui y restera, ou de combien elle dépassera son budget (isOver).
  * null quand l'enveloppe n'a pas de budget : il n'y a rien à annoncer.
  */
-export function describeRemainingAfterExpense(
-  envelopeName: string,
+export function getRemainingAfterExpense(
   budgetCents: number | null,
   spentCents: number,
   amountCents: number,
-): { message: string; isOver: boolean } | null {
+): { amountCents: number; isOver: boolean } | null {
   if (budgetCents === null) {
     return null
   }
 
   const remainingCents = budgetCents - spentCents - amountCents
   if (remainingCents < 0) {
-    return {
-      message: `${envelopeName} dépassera son budget de ${formatEuros(-remainingCents)}.`,
-      isOver: true,
-    }
+    return { amountCents: -remainingCents, isOver: true }
   }
-  return {
-    message: `Il restera ${formatEuros(remainingCents)} dans ${envelopeName}.`,
-    isOver: false,
-  }
+  return { amountCents: remainingCents, isOver: false }
 }
 
 /**

@@ -15,7 +15,7 @@ export function BottomNav() {
           <Link
             to="/ajouter"
             aria-label="Ajouter une dépense"
-            className="-mt-5 flex size-14 items-center justify-center rounded-lg bg-stamp text-on-stamp shadow-lg"
+            className="-mt-6 flex size-15 items-center justify-center rounded-[20px] bg-stamp text-on-stamp ring-5 ring-surface"
           >
             <svg {...ICON_PROPS} width="32" height="32" strokeWidth="2.4">
               <path d="M12 5v14M5 12h14" />
