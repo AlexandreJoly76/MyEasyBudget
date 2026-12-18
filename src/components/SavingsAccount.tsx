@@ -1,14 +1,22 @@
 import { useState, type SubmitEvent } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CalendarBlankIcon,
+  CaretRightIcon,
+  CoinsIcon,
+} from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
-import { eurosToCents, formatAmount, formatEuros } from '../lib/money'
+import { eurosToCents, formatEuros } from '../lib/money'
 import { sumCents } from '../lib/savings'
 import { formatShortDay } from '../lib/day'
 import { ConfirmDialog } from './ConfirmDialog'
 import {
   buildSavingsHistory,
   type ClosureSaving,
+  type SavingsMovement,
   type Withdrawal,
 } from '../lib/savingsAccount'
 
@@ -104,91 +112,94 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
 
   return (
     <>
-      <section className="mt-4 rounded-lg bg-hero p-6 text-on-hero">
-        <p className="text-[15px] font-semibold text-hero-muted">Solde du foyer</p>
-        <p className="mt-4 flex items-baseline gap-2 font-title">
-          <span className="text-5xl tracking-tight">{formatAmount(balanceCents)}</span>
-          <span className="text-3xl text-hero-muted">€</span>
+      {/* Le solde dans une enveloppe scellée : rabat fermé et cachet jaune */}
+      <section className="relative mt-4 overflow-hidden rounded-lg bg-hero px-6 pt-30 pb-5 text-center text-on-hero">
+        <svg
+          viewBox="0 0 100 24"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-21 w-full"
+        >
+          <path d="M0 0h100L50 23.5z" fill="currentColor" fillOpacity="0.08" />
+          <path
+            d="M0 0 50 23.5 100 0"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.22"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
+        <span
+          aria-hidden="true"
+          className="absolute top-15.5 left-1/2 flex size-10 -translate-x-1/2 items-center justify-center rounded-full bg-stamp text-on-stamp"
+        >
+          <CoinsIcon size={20} weight="bold" />
+        </span>
+
+        <p className="relative text-[15px] font-semibold text-hero-muted">
+          Solde de l'épargne
+        </p>
+        <p className="relative mt-1.5 font-title text-[54px] leading-none tracking-tight">
+          {formatEuros(balanceCents)}
         </p>
       </section>
 
       <Link
         to="/cloture"
-        className="mt-4 flex min-h-14 flex-col justify-center rounded-lg border border-line bg-surface px-4 py-3"
+        className="mt-4 flex min-h-15 items-center gap-3 rounded-lg border border-line bg-surface px-4 py-3"
       >
-        <span className="font-bold">Clôturer ou modifier une période ›</span>
-        <span className="text-sm text-muted">
-          Change les chiffres ou le montant épargné d'une période terminée
+        <CalendarBlankIcon size={22} aria-hidden="true" className="shrink-0 text-brand" />
+        <span className="flex flex-1 flex-col">
+          <span className="font-semibold">Clôturer ou modifier une période</span>
+          <span className="text-sm text-muted">
+            Change les chiffres ou le montant épargné
+          </span>
         </span>
+        <CaretRightIcon size={18} aria-hidden="true" className="shrink-0 text-muted" />
       </Link>
 
-      <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-        <h2 className="font-semibold">Historique</h2>
+      <h2 className="mt-6 mb-1.5 font-title text-[22px]">Mouvements</h2>
 
-        {history.length === 0 && (
-          <p className="mt-3 text-sm text-muted">
-            Rien pour l'instant : l'épargne se remplit à chaque clôture de période.
-          </p>
-        )}
+      {history.length === 0 && (
+        <p className="text-sm text-muted">
+          Rien pour l'instant : l'épargne se remplit à chaque clôture de période.
+        </p>
+      )}
 
-        <ul className="mt-3 divide-y divide-line">
-          {history.map((movement) => {
-            const withdrawal = movement.withdrawal
-            const isDeposit = movement.amountCents > 0
-
-            return (
-              <li
-                key={movement.key}
-                className="flex items-center justify-between gap-3 py-3"
-              >
-                <div>
-                  <p className="font-medium">
-                    {withdrawal ? withdrawal.label : 'Clôture de période'}
-                  </p>
-                  <p className="text-sm text-muted">
-                    {withdrawal ? 'Retrait du ' : 'Période du '}
-                    {formatShortDay(movement.day)}
-                  </p>
-                </div>
-
-                <div className="text-right">
-                  <p className={`font-bold ${isDeposit ? 'text-brand' : 'text-danger'}`}>
-                    {isDeposit && '+'}
-                    {formatEuros(movement.amountCents)}
-                  </p>
-                  {isManager && withdrawal && (
-                    <button
-                      type="button"
-                      onClick={() => setWithdrawalToDelete(withdrawal)}
-                      className="py-2 text-sm font-semibold text-danger"
-                    >
-                      Supprimer
-                    </button>
-                  )}
-                </div>
-              </li>
-            )
-          })}
+      {history.length > 0 && (
+        <ul className="divide-y divide-line rounded-lg border border-line bg-surface px-4">
+          {history.map((movement) => (
+            <SavingsMovementRow
+              key={movement.key}
+              movement={movement}
+              canDelete={isManager}
+              onDelete={setWithdrawalToDelete}
+            />
+          ))}
         </ul>
+      )}
 
-        {error && (
-          <p role="alert" className="mt-3 text-sm font-medium text-danger">
-            {error}
-          </p>
-        )}
-      </section>
+      {error && (
+        <p role="alert" className="mt-3 text-sm font-medium text-danger">
+          {error}
+        </p>
+      )}
 
       {isManager && (
-        <section className="mt-6 rounded-lg border border-line bg-surface p-5">
-          <h2 className="font-semibold">Retirer de l'épargne</h2>
-          <form onSubmit={handleSubmit} className="mt-3 flex flex-col gap-3">
+        <>
+          <h2 className="mt-6 mb-1.5 font-title text-[22px]">Retirer de l'épargne</h2>
+          <form
+            onSubmit={handleSubmit}
+            className="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4"
+          >
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">Pour quoi ?</span>
+              <span className="text-[15px] font-semibold text-muted">Pour quoi ?</span>
               <input
                 type="text"
                 required
                 maxLength={40}
-                placeholder="Réparation voiture"
+                placeholder="Vacances, réparation…"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
                 className="h-13 rounded-lg border border-line bg-background px-4 text-base"
@@ -196,33 +207,37 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
             </label>
 
             <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-semibold">Montant</span>
+              <span className="text-[15px] font-semibold text-muted">Montant</span>
               <input
                 type="text"
                 inputMode="decimal"
                 required
-                placeholder="300"
+                placeholder="0,00 €"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 className="h-13 rounded-lg border border-line bg-background px-4 text-base"
               />
             </label>
 
-            {isOverBalance && (
+            {isOverBalance ? (
               <p className="text-sm text-danger">
                 C'est plus que l'épargne du foyer ({formatEuros(balanceCents)}).
+              </p>
+            ) : (
+              <p className="text-sm text-muted">
+                Jusqu'à {formatEuros(balanceCents)}, le solde actuel.
               </p>
             )}
 
             <button
               type="submit"
               disabled={!canSubmit}
-              className="h-13 rounded-lg bg-brand font-bold text-on-brand disabled:opacity-60"
+              className="h-13 rounded-lg border-[1.5px] border-brand font-bold text-brand disabled:opacity-60"
             >
-              {loading ? 'Patiente…' : 'Retirer'}
+              {loading ? 'Patiente…' : "Retirer de l'épargne"}
             </button>
           </form>
-        </section>
+        </>
       )}
 
       {withdrawalToDelete && (
@@ -235,5 +250,58 @@ export function SavingsAccount({ householdId, isManager }: SavingsAccountProps) 
         />
       )}
     </>
+  )
+}
+
+type SavingsMovementRowProps = {
+  movement: SavingsMovement
+  /** Vrai pour le gestionnaire : lui seul peut supprimer un retrait */
+  canDelete: boolean
+  onDelete: (withdrawal: Withdrawal) => void
+}
+
+/** Un mouvement de l'épargne : une mise de côté (+, en vert) ou un retrait (−, en rouge) */
+function SavingsMovementRow({ movement, canDelete, onDelete }: SavingsMovementRowProps) {
+  const withdrawal = movement.withdrawal
+
+  let title = `Clôture du ${formatShortDay(movement.day)}`
+  let detail = 'Mise de côté'
+  let colorClass = 'text-brand'
+  let amountText = `+${formatEuros(movement.amountCents)}`
+  let Icon = ArrowDownIcon
+  if (withdrawal) {
+    title = withdrawal.label
+    detail = `Retrait du ${formatShortDay(movement.day)}`
+    colorClass = 'text-danger'
+    amountText = `−${formatEuros(-movement.amountCents)}`
+    Icon = ArrowUpIcon
+  }
+
+  return (
+    <li className="flex items-center gap-3 py-3">
+      {/* Le rond prend la couleur du mouvement grâce à border-current */}
+      <span
+        aria-hidden="true"
+        className={`flex size-9.5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-current ${colorClass}`}
+      >
+        <Icon size={18} weight="bold" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-semibold">{title}</span>
+        <span className="text-sm text-muted">{detail}</span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end">
+        <span className={`font-title text-lg ${colorClass}`}>{amountText}</span>
+        {canDelete && withdrawal && (
+          <button
+            type="button"
+            onClick={() => onDelete(withdrawal)}
+            className="py-1 text-sm font-semibold text-danger"
+          >
+            Supprimer
+          </button>
+        )}
+      </span>
+    </li>
   )
 }
