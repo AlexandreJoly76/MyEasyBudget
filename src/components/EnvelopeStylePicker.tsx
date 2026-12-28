@@ -12,7 +12,7 @@ type EnvelopeStylePickerProps = {
   onColorChange: (color: string) => void
 }
 
-/** Choisir l'icône et la couleur d'une enveloppe (formulaires du gestionnaire) */
+/** Choisir l'icône et la couleur d'une enveloppe ou d'une charge fixe */
 export function EnvelopeStylePicker({
   icon,
   color,
@@ -25,7 +25,7 @@ export function EnvelopeStylePicker({
     <>
       <fieldset>
         <legend className="mb-2.5 text-[15px] font-semibold text-muted">Icône</legend>
-        {/* Les 21 icônes tiennent en 3 lignes de 7, dessinées dans la couleur choisie */}
+        {/* Les 28 icônes tiennent en 4 lignes de 7, dessinées dans la couleur choisie */}
         <div className="grid grid-cols-7 gap-1">
           {ENVELOPE_ICONS.map((choice) => {
             const isSelected = choice.key === icon

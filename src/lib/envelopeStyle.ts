@@ -1,11 +1,14 @@
 import {
   AirplaneIcon,
   BabyIcon,
+  BankIcon,
   BarbellIcon,
   CarProfileIcon,
   CigaretteIcon,
   CoffeeIcon,
   DeviceMobileIcon,
+  DropIcon,
+  FlameIcon,
   ForkKnifeIcon,
   GasPumpIcon,
   GiftIcon,
@@ -17,14 +20,18 @@ import {
   PawPrintIcon,
   PiggyBankIcon,
   PopcornIcon,
+  ReceiptIcon,
+  ShieldCheckIcon,
   ShoppingCartSimpleIcon,
+  TelevisionIcon,
   TShirtIcon,
+  WifiHighIcon,
   WrenchIcon,
   type Icon,
 } from '@phosphor-icons/react'
 
 type EnvelopeIconChoice = {
-  /** Le nom enregistré dans la base (categories.icon) */
+  /** Le nom enregistré dans la base (colonne icon des enveloppes et des charges fixes) */
   key: string
   /** Pour les lecteurs d'écran, dans la grille de choix */
   label: string
@@ -54,10 +61,17 @@ export const ENVELOPE_ICONS: EnvelopeIconChoice[] = [
   { key: 'piggy-bank', label: 'Tirelire', Icon: PiggyBankIcon },
   { key: 'wrench', label: 'Travaux', Icon: WrenchIcon },
   { key: 'package', label: 'Divers', Icon: PackageIcon },
+  { key: 'shield', label: 'Assurance', Icon: ShieldCheckIcon },
+  { key: 'wifi', label: 'Internet', Icon: WifiHighIcon },
+  { key: 'television', label: 'Abonnements', Icon: TelevisionIcon },
+  { key: 'drop', label: 'Eau', Icon: DropIcon },
+  { key: 'flame', label: 'Chauffage', Icon: FlameIcon },
+  { key: 'bank', label: 'Banque', Icon: BankIcon },
+  { key: 'receipt', label: 'Facture', Icon: ReceiptIcon },
 ]
 
 type EnvelopeColorChoice = {
-  /** Le nom enregistré dans la base (categories.color) */
+  /** Le nom enregistré dans la base (colonne color des enveloppes et des charges fixes) */
   key: string
   label: string
   /** Fond pastel et icône foncée, en clair et en sombre (dark:) */

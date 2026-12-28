@@ -5,8 +5,9 @@ import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
 import { sumActiveFixedCharges } from '../lib/fixedCharges'
 import { findBrand } from '../lib/brands'
-import { BrandLogo } from './BrandLogo'
+import { BrandOrIcon } from './BrandOrIcon'
 import { EnvelopeSelect } from './EnvelopeSelect'
+import { EnvelopeStylePicker } from './EnvelopeStylePicker'
 import { FixedChargeEditForm } from './FixedChargeEditForm'
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
@@ -17,8 +18,10 @@ type FixedCharge = {
   amount_cents: number
   debit_day: number
   is_paused: boolean
+  icon: string
+  color: string
   category_id: string | null
-  category: { name: string; icon: string; color: string } | null
+  category: { name: string } | null
 }
 
 type Envelope = {
@@ -37,6 +40,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   const [amount, setAmount] = useState('')
   const [debitDay, setDebitDay] = useState(1)
   const [envelopeId, setEnvelopeId] = useState('')
+  const [icon, setIcon] = useState('receipt')
+  const [color, setColor] = useState('green')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   // La charge en cours de modification ; null si aucune
@@ -50,7 +55,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
       const { data, error } = await supabase
         .from('fixed_charges')
         .select(
-          'id, name, amount_cents, debit_day, is_paused, category_id, category:categories(name, icon, color)',
+          'id, name, amount_cents, debit_day, is_paused, icon, color, category_id, category:categories(name)',
         )
         .eq('household_id', householdId)
         .order('debit_day')
@@ -101,6 +106,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
       name: name.trim(),
       amount_cents: eurosToCents(amount),
       debit_day: debitDay,
+      icon,
+      color,
       category_id: categoryId,
     })
 
@@ -113,6 +120,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
     setName('')
     setAmount('')
     setEnvelopeId('')
+    setIcon('receipt')
+    setColor('green')
     setIsCreating(false)
     await handleFixedChargesChanged()
   }
@@ -129,8 +138,6 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
 
   const totalCents = sumActiveFixedCharges(fixedCharges.data)
   const envelopeList = envelopes.data ?? []
-  // L'enseigne reconnue pendant la frappe : son logo s'affichera dans la liste
-  const newChargeBrand = findBrand(name)
   const canSubmit = name.trim() !== '' && eurosToCents(amount) > 0 && !loading
 
   return (
@@ -223,7 +230,7 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
                 onChange={(e) => setName(e.target.value)}
                 className="h-13 min-w-0 flex-1 rounded-lg border border-line bg-background px-4 text-base"
               />
-              {newChargeBrand && <BrandLogo brand={newChargeBrand} />}
+              <BrandOrIcon text={name} icon={icon} color={color} />
             </span>
           </label>
 
@@ -261,6 +268,16 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
             onChange={setEnvelopeId}
           />
 
+          {/* Une enseigne connue a déjà son logo : pas d'icône à choisir */}
+          {!findBrand(name) && (
+            <EnvelopeStylePicker
+              icon={icon}
+              color={color}
+              onIconChange={setIcon}
+              onColorChange={setColor}
+            />
+          )}
+
           {error && (
             <p role="alert" className="text-sm font-medium text-danger">
               {error}
@@ -287,10 +304,8 @@ export function FixedChargesCard({ householdId, isManager }: FixedChargesCardPro
   )
 }
 
-/** Une charge fixe de la liste : son logo ou sa case de calendrier, son nom et son montant */
+/** Une charge fixe de la liste : son logo ou son icône, son nom et son montant */
 function FixedChargeRow({ fixedCharge }: { fixedCharge: FixedCharge }) {
-  const brand = findBrand(fixedCharge.name)
-
   let details = `le ${fixedCharge.debit_day} du mois`
   if (fixedCharge.category) {
     details = `${fixedCharge.category.name}, ${details}`
@@ -301,13 +316,12 @@ function FixedChargeRow({ fixedCharge }: { fixedCharge: FixedCharge }) {
 
   return (
     <div className="flex items-center gap-3 py-3">
-      {/* Le jour reste écrit sous le nom : le logo peut remplacer la case de calendrier */}
       <span className={fixedCharge.is_paused ? 'opacity-50' : ''}>
-        {brand ? (
-          <BrandLogo brand={brand} />
-        ) : (
-          <DebitDayTile day={fixedCharge.debit_day} />
-        )}
+        <BrandOrIcon
+          text={fixedCharge.name}
+          icon={fixedCharge.icon}
+          color={fixedCharge.color}
+        />
       </span>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{fixedCharge.name}</p>
@@ -321,20 +335,5 @@ function FixedChargeRow({ fixedCharge }: { fixedCharge: FixedCharge }) {
         {formatEuros(fixedCharge.amount_cents)}
       </p>
     </div>
-  )
-}
-
-/** La petite page de calendrier : le jour du prélèvement sous une bande verte */
-function DebitDayTile({ day }: { day: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-10 shrink-0 flex-col overflow-hidden rounded-[10px] border border-line"
-    >
-      <span className="h-3 bg-brand" />
-      <span className="flex flex-1 items-center justify-center font-title text-lg">
-        {day}
-      </span>
-    </span>
   )
 }

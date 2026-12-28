@@ -1,8 +1,11 @@
 import { useState, type SubmitEvent } from 'react'
 import { supabase } from '../lib/supabase'
 import { centsToEurosText, eurosToCents, formatEuros } from '../lib/money'
+import { findBrand } from '../lib/brands'
+import { BrandOrIcon } from './BrandOrIcon'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EnvelopeSelect } from './EnvelopeSelect'
+import { EnvelopeStylePicker } from './EnvelopeStylePicker'
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1)
 
@@ -13,6 +16,8 @@ type FixedChargeEditFormProps = {
     amount_cents: number
     debit_day: number
     is_paused: boolean
+    icon: string
+    color: string
     category_id: string | null
   }
   envelopes: { id: string; name: string }[]
@@ -32,6 +37,8 @@ export function FixedChargeEditForm({
   const [amount, setAmount] = useState(centsToEurosText(fixedCharge.amount_cents))
   const [debitDay, setDebitDay] = useState(fixedCharge.debit_day)
   const [envelopeId, setEnvelopeId] = useState(fixedCharge.category_id ?? '')
+  const [icon, setIcon] = useState(fixedCharge.icon)
+  const [color, setColor] = useState(fixedCharge.color)
   const [isPaused, setIsPaused] = useState(fixedCharge.is_paused)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -60,6 +67,8 @@ export function FixedChargeEditForm({
         debit_day: debitDay,
         category_id: categoryId,
         is_paused: isPaused,
+        icon,
+        color,
       })
       .eq('id', fixedCharge.id)
       .select('id')
@@ -96,14 +105,17 @@ export function FixedChargeEditForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-3 py-3">
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold">Nom</span>
-        <input
-          type="text"
-          required
-          maxLength={30}
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="h-13 rounded-lg border border-line bg-background px-4 text-base"
-        />
+        <span className="flex items-center gap-2">
+          <input
+            type="text"
+            required
+            maxLength={30}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="h-13 min-w-0 flex-1 rounded-lg border border-line bg-background px-4 text-base"
+          />
+          <BrandOrIcon text={name} icon={icon} color={color} />
+        </span>
       </label>
 
       <label className="flex flex-col gap-1.5">
@@ -134,6 +146,16 @@ export function FixedChargeEditForm({
       </label>
 
       <EnvelopeSelect envelopes={envelopes} value={envelopeId} onChange={setEnvelopeId} />
+
+      {/* Une enseigne connue a déjà son logo : pas d'icône à choisir */}
+      {!findBrand(name) && (
+        <EnvelopeStylePicker
+          icon={icon}
+          color={color}
+          onIconChange={setIcon}
+          onColorChange={setColor}
+        />
+      )}
 
       <label className="flex items-start gap-3 rounded-lg bg-background p-3">
         <input

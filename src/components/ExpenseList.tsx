@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { formatEuros } from '../lib/money'
 import { formatRelativeDay, toLocalIsoDay } from '../lib/day'
 import { EXPENSE_COLUMNS, type Expense } from './ExpenseRow'
-import { ExpenseIcon } from './ExpenseIcon'
+import { BrandOrIcon } from './BrandOrIcon'
 import { MemberAvatar } from './MemberAvatar'
 
 /** Les 5 dernières dépenses du foyer, sur l'accueil. On les modifie depuis l'Historique. */
@@ -63,7 +63,11 @@ export function ExpenseList({ householdId }: { householdId: string }) {
 
             return (
               <li key={expense.id} className="flex items-center gap-3 py-3">
-                <ExpenseIcon note={expense.note} category={expense.category} />
+                <BrandOrIcon
+                  text={expense.note}
+                  icon={expense.category.icon}
+                  color={expense.category.color}
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{title}</p>
                   <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
