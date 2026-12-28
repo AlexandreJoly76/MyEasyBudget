@@ -11,17 +11,24 @@ import {
   siBurgerking,
   siCarrefour,
   siCastorama,
+  siClaude,
   siCora,
   siCultura,
+  siCursor,
   siDarty,
+  siDeepl,
+  siDeepseek,
   siDeezer,
   siDeliveroo,
   siEasyjet,
   siEbay,
   siEdotleclerc,
+  siElevenlabs,
   siEtsy,
   siFnac,
   siFranprix,
+  siGithubcopilot,
+  siGooglegemini,
   siGrandfrais,
   siHandm,
   siHsbc,
@@ -37,15 +44,18 @@ import {
   siMagasinsu,
   siMcdonalds,
   siMetrodeparis,
+  siMistralai,
   siMonoprix,
   siN26,
   siNetflix,
   siNike,
   siOrange,
   siPaypal,
+  siPerplexity,
   siPicardsurgeles,
   siPlaystation,
   siRenault,
+  siReplit,
   siRevolut,
   siRyanair,
   siShell,
@@ -53,6 +63,7 @@ import {
   siSpotify,
   siStarbucks,
   siSteam,
+  siSuno,
   siTacobell,
   siTwitch,
   siUber,
@@ -87,8 +98,8 @@ export type Brand = {
 /**
  * Les enseignes reconnues dans la note d'une dépense ou le nom d'une charge fixe.
  * Les logos viennent de Simple Icons, et ceux de public/brands de Wikimedia Commons
- * (domaine public), sauf Subway et Decathlon, de theSVG (licence MIT). Ils restent des
- * marques déposées : on les affiche tels quels, seulement pour désigner l'enseigne.
+ * (domaine public), sauf Subway, Decathlon, Canva et ceux des IA, de theSVG (licence MIT).
+ * Ils restent des marques déposées : on les affiche tels quels, seulement pour désigner l'enseigne.
  *
  * Un nom qui est aussi un mot courant demande plus de précision : « boulanger » est
  * d'abord un métier, « orange » un fruit, « Lydia » un prénom, « total » une somme.
@@ -241,6 +252,40 @@ const BRANDS: Brand[] = [
   { logo: logoFile('EDF', 'edf'), keywords: ['edf'] },
   { logo: logoFile('Engie', 'engie'), keywords: ['engie'] },
   { logo: logoFile('La Poste', 'la-poste'), keywords: ['la poste'] },
+  // Intelligence artificielle
+  { logo: logoFile('ChatGPT', 'chatgpt'), keywords: ['chatgpt', 'chat gpt', 'openai'] },
+  {
+    logo: siClaude,
+    keywords: [
+      'claude ai',
+      'claude pro',
+      'claude max',
+      'claude code',
+      'abonnement claude',
+      'anthropic',
+    ],
+    wholeText: 'claude',
+  },
+  { logo: siGooglegemini, keywords: ['gemini'] },
+  {
+    logo: siMistralai,
+    keywords: ['mistral ai', 'abonnement mistral'],
+    wholeText: 'mistral',
+  },
+  { logo: siPerplexity, keywords: ['perplexity'] },
+  // Avant Microsoft Copilot : la première enseigne trouvée est la bonne
+  { logo: siGithubcopilot, keywords: ['github copilot'] },
+  { logo: logoFile('Microsoft Copilot', 'microsoft-copilot'), keywords: ['copilot'] },
+  { logo: logoFile('Grok', 'grok'), keywords: ['grok'] },
+  { logo: siDeepseek, keywords: ['deepseek'] },
+  { logo: logoFile('Midjourney', 'midjourney'), keywords: ['midjourney'] },
+  { logo: siSuno, keywords: ['suno'] },
+  { logo: siElevenlabs, keywords: ['elevenlabs', 'eleven labs'] },
+  { logo: siCursor, keywords: ['cursor'] },
+  { logo: logoFile('Lovable', 'lovable'), keywords: ['lovable'] },
+  { logo: siReplit, keywords: ['replit'] },
+  { logo: siDeepl, keywords: ['deepl'] },
+  { logo: logoFile('Canva', 'canva'), keywords: ['canva'] },
   // Abonnements et loisirs
   { logo: logoFile('Canal+', 'canal'), keywords: ['canal plus'], wholeText: 'canal' },
   { logo: logoFile('Disney+', 'disney-plus'), keywords: ['disney plus'] },

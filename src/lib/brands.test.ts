@@ -56,6 +56,16 @@ describe('findBrand', () => {
     expect(findTitle('Loyer')).toBeNull()
   })
 
+  it('reconnaît les abonnements aux IA, sans confondre Claude avec un prénom', () => {
+    expect(findTitle('Abonnement ChatGPT')).toBe('ChatGPT')
+    expect(findTitle('Claude')).toBe('Claude')
+    expect(findTitle('Claude Pro')).toBe('Claude')
+    expect(findTitle('Cadeau pour Claude')).toBeNull()
+    expect(findTitle('Restaurant Le Mistral')).toBeNull()
+    expect(findTitle('GitHub Copilot')).toBe('GitHub Copilot')
+    expect(findTitle('Copilot')).toBe('Microsoft Copilot')
+  })
+
   it('ne trouve rien sans note ou pour une enseigne inconnue', () => {
     expect(findBrand(null)).toBeNull()
     expect(findBrand('Marché du samedi')).toBeNull()
