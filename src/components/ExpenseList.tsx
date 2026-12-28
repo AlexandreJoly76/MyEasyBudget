@@ -6,6 +6,7 @@ import { formatEuros } from '../lib/money'
 import { formatRelativeDay, toLocalIsoDay } from '../lib/day'
 import { EXPENSE_COLUMNS, type Expense } from './ExpenseRow'
 import { EnvelopeIcon } from './EnvelopeIcon'
+import { MemberAvatar } from './MemberAvatar'
 
 /** Les 5 dernières dépenses du foyer, sur l'accueil. On les modifie depuis l'Historique. */
 export function ExpenseList({ householdId }: { householdId: string }) {
@@ -68,8 +69,17 @@ export function ExpenseList({ householdId }: { householdId: string }) {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{title}</p>
-                  <p className="text-sm text-muted">
-                    {formatRelativeDay(expense.spent_on, today)}, {authorName}
+                  <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+                    <span className="shrink-0">
+                      {formatRelativeDay(expense.spent_on, today)}
+                    </span>
+                    <MemberAvatar
+                      householdId={householdId}
+                      userId={expense.created_by}
+                      displayName={authorName}
+                      sizeClasses="size-5 text-[11px]"
+                    />
+                    <span className="truncate">{authorName}</span>
                   </p>
                 </div>
                 <p className="shrink-0 font-title text-lg">

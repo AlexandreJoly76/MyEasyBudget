@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { WalletIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { eurosToCents, formatEuros } from '../lib/money'
+import { MemberAvatar } from './MemberAvatar'
 
 type Salary = {
   user_id: string
@@ -123,8 +124,14 @@ export function SalaryCard({
 
         <ul className="divide-y divide-line border-t border-line">
           {salaries.data.map((salary) => (
-            <li key={salary.user_id} className="flex justify-between gap-3 py-2.5">
-              <span>
+            <li key={salary.user_id} className="flex items-center gap-3 py-2.5">
+              <MemberAvatar
+                householdId={householdId}
+                userId={salary.user_id}
+                displayName={salary.member.display_name}
+                sizeClasses="size-8 text-sm"
+              />
+              <span className="min-w-0 flex-1 truncate">
                 {salary.member.display_name}
                 {salary.user_id === userId && <span className="text-muted"> (toi)</span>}
               </span>

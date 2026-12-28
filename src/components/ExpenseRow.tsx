@@ -6,6 +6,7 @@ import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { ExpenseEditForm } from './ExpenseEditForm'
 import { ConfirmDialog } from './ConfirmDialog'
 import { EnvelopeIcon } from './EnvelopeIcon'
+import { MemberAvatar } from './MemberAvatar'
 
 export type Expense = {
   id: string
@@ -91,8 +92,15 @@ export function ExpenseRow({ householdId, expense, canChange }: ExpenseRowProps)
       <EnvelopeIcon icon={expense.category.icon} color={expense.category.color} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate font-semibold">{title}</span>
-        <span className="text-sm text-muted">
-          {expense.category.name}, {authorName}
+        <span className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
+          <span className="truncate">{expense.category.name}</span>
+          <MemberAvatar
+            householdId={householdId}
+            userId={expense.created_by}
+            displayName={authorName}
+            sizeClasses="size-5 text-[11px]"
+          />
+          <span className="truncate">{authorName}</span>
         </span>
       </span>
       <span className="shrink-0 font-title text-lg">
