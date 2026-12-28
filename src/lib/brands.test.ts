@@ -16,6 +16,13 @@ describe('findBrand', () => {
     expect(findTitle('E.Leclerc')).toBe('E.Leclerc')
     expect(findTitle('McDonald’s')).toBe("McDonald's")
     expect(findTitle('H&M')).toBe('H&M')
+    expect(findTitle('Domino’s')).toBe("Domino's")
+  })
+
+  it('lit le « + » comme « plus »', () => {
+    expect(findTitle('Canal+')).toBe('Canal+')
+    expect(findTitle('Disney plus')).toBe('Disney+')
+    expect(findTitle('Balade au canal du Midi')).toBeNull()
   })
 
   it('distingue Uber Eats d’Uber', () => {
@@ -32,6 +39,9 @@ describe('findBrand', () => {
     expect(findTitle('Jus d’orange')).toBeNull()
     expect(findTitle('Cadeau Lydia')).toBeNull()
     expect(findTitle('Forfait Orange')).toBe('Orange')
+    expect(findTitle('But de Mbappé')).toBeNull()
+    expect(findTitle('Total des courses')).toBeNull()
+    expect(findTitle('Freebox')).toBe('Free')
   })
 
   it('ne trouve rien sans note ou pour une enseigne inconnue', () => {

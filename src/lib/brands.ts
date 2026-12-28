@@ -1,4 +1,5 @@
 import {
+  siAdidas,
   siAirbnb,
   siAirfrance,
   siAldinord,
@@ -11,6 +12,7 @@ import {
   siCarrefour,
   siCastorama,
   siCora,
+  siCultura,
   siDarty,
   siDeezer,
   siDeliveroo,
@@ -24,18 +26,24 @@ import {
   siHandm,
   siHsbc,
   siIkea,
+  siIledefrancemobilites,
   siIntermarche,
   siJusteat,
   siKfc,
+  siLeaderprice,
   siLeroymerlin,
   siLidl,
   siLydia,
+  siMagasinsu,
   siMcdonalds,
+  siMetrodeparis,
   siMonoprix,
   siN26,
   siNetflix,
+  siNike,
   siOrange,
   siPaypal,
+  siPicardsurgeles,
   siPlaystation,
   siRenault,
   siRevolut,
@@ -46,8 +54,11 @@ import {
   siStarbucks,
   siSteam,
   siTacobell,
+  siTwitch,
   siUber,
   siUbereats,
+  siUniqlo,
+  siVeepee,
   siVinted,
   siWise,
   siYoutube,
@@ -56,19 +67,26 @@ import {
   type SimpleIcon,
 } from 'simple-icons'
 
+/** Un logo absent de Simple Icons, rangé dans public/brands */
+type LogoFile = {
+  title: string
+  url: string
+}
+
 export type Brand = {
-  logo: SimpleIcon
+  logo: SimpleIcon | LogoFile
   /** Ce qu'on écrit pour parler de l'enseigne : en minuscules, sans accent ni ponctuation */
   keywords: string[]
 }
 
 /**
  * Les enseignes reconnues dans la note d'une dépense.
- * Les logos viennent de Simple Icons (fichiers libres) et restent des marques déposées :
- * on les affiche tels quels, seulement pour désigner l'enseigne.
+ * Les logos viennent de Simple Icons, et ceux de public/brands de Wikimedia Commons
+ * (domaine public), sauf Subway et Decathlon, de theSVG (licence MIT). Ils restent des
+ * marques déposées : on les affiche tels quels, seulement pour désigner l'enseigne.
  *
  * Un nom qui est aussi un mot courant demande plus de précision : « boulanger » est
- * d'abord un métier, « orange » un fruit, « Lydia » un prénom.
+ * d'abord un métier, « orange » un fruit, « Lydia » un prénom, « total » une somme.
  */
 const BRANDS: Brand[] = [
   // Supermarchés
@@ -82,7 +100,39 @@ const BRANDS: Brand[] = [
   { logo: siFranprix, keywords: ['franprix'] },
   { logo: siGrandfrais, keywords: ['grand frais'] },
   { logo: siCora, keywords: ['cora'] },
+  {
+    logo: siMagasinsu,
+    keywords: ['super u', 'hyper u', 'u express', 'magasin u', 'station u'],
+  },
+  { logo: siPicardsurgeles, keywords: ['picard'] },
+  { logo: siLeaderprice, keywords: ['leader price'] },
+  { logo: logoFile('Action', 'action'), keywords: ['action'] },
+  { logo: logoFile('Naturalia', 'naturalia'), keywords: ['naturalia'] },
   // Magasins
+  { logo: logoFile('Amazon', 'amazon'), keywords: ['amazon'] },
+  { logo: logoFile('Decathlon', 'decathlon'), keywords: ['decathlon'] },
+  { logo: logoFile('Leboncoin', 'leboncoin'), keywords: ['leboncoin', 'le bon coin'] },
+  { logo: logoFile('Kiabi', 'kiabi'), keywords: ['kiabi'] },
+  { logo: logoFile('Primark', 'primark'), keywords: ['primark'] },
+  { logo: logoFile('Celio', 'celio'), keywords: ['celio'] },
+  { logo: logoFile('Intersport', 'intersport'), keywords: ['intersport'] },
+  { logo: logoFile('Conforama', 'conforama'), keywords: ['conforama'] },
+  { logo: logoFile('But', 'but'), keywords: ['magasin but', 'but fr'] },
+  {
+    logo: logoFile('Maisons du Monde', 'maisons-du-monde'),
+    keywords: ['maisons du monde', 'maison du monde'],
+  },
+  { logo: logoFile('Brico Dépôt', 'brico-depot'), keywords: ['brico depot'] },
+  { logo: logoFile('Bricomarché', 'bricomarche'), keywords: ['bricomarche'] },
+  { logo: logoFile('Norauto', 'norauto'), keywords: ['norauto'] },
+  { logo: logoFile('Nocibé', 'nocibe'), keywords: ['nocibe'] },
+  { logo: logoFile('Marionnaud', 'marionnaud'), keywords: ['marionnaud'] },
+  { logo: logoFile('Nespresso', 'nespresso'), keywords: ['nespresso'] },
+  { logo: siCultura, keywords: ['cultura'] },
+  { logo: siVeepee, keywords: ['veepee'] },
+  { logo: siNike, keywords: ['nike'] },
+  { logo: siAdidas, keywords: ['adidas'] },
+  { logo: siUniqlo, keywords: ['uniqlo'] },
   { logo: siIkea, keywords: ['ikea'] },
   { logo: siLeroymerlin, keywords: ['leroy merlin'] },
   { logo: siCastorama, keywords: ['castorama'] },
@@ -109,7 +159,29 @@ const BRANDS: Brand[] = [
   { logo: siUbereats, keywords: ['uber eats', 'ubereats'] },
   { logo: siDeliveroo, keywords: ['deliveroo'] },
   { logo: siJusteat, keywords: ['just eat'] },
+  { logo: logoFile('Subway', 'subway'), keywords: ['subway'] },
+  { logo: logoFile("Domino's", 'dominos'), keywords: ['domino s', 'dominos'] },
+  { logo: logoFile('Pizza Hut', 'pizza-hut'), keywords: ['pizza hut'] },
+  { logo: logoFile('Five Guys', 'five-guys'), keywords: ['five guys'] },
+  { logo: logoFile('Too Good To Go', 'too-good-to-go'), keywords: ['too good to go'] },
   // Banques et paiement
+  { logo: logoFile('BNP Paribas', 'bnp-paribas'), keywords: ['bnp'] },
+  { logo: logoFile('Crédit Agricole', 'credit-agricole'), keywords: ['credit agricole'] },
+  {
+    logo: logoFile('Société Générale', 'societe-generale'),
+    keywords: ['societe generale'],
+  },
+  {
+    logo: logoFile('La Banque Postale', 'la-banque-postale'),
+    keywords: ['banque postale'],
+  },
+  { logo: logoFile('Crédit Mutuel', 'credit-mutuel'), keywords: ['credit mutuel'] },
+  { logo: logoFile('CIC', 'cic'), keywords: ['cic'] },
+  {
+    logo: logoFile('Banque Populaire', 'banque-populaire'),
+    keywords: ['banque populaire'],
+  },
+  { logo: logoFile('BoursoBank', 'boursorama'), keywords: ['boursorama', 'boursobank'] },
   { logo: siRevolut, keywords: ['revolut'] },
   { logo: siN26, keywords: ['n26'] },
   { logo: siPaypal, keywords: ['paypal'] },
@@ -124,7 +196,35 @@ const BRANDS: Brand[] = [
   { logo: siAirfrance, keywords: ['air france'] },
   { logo: siRyanair, keywords: ['ryanair'] },
   { logo: siEasyjet, keywords: ['easyjet'] },
+  {
+    logo: logoFile('TotalEnergies', 'totalenergies'),
+    keywords: ['totalenergies', 'total energies', 'station total', 'essence total'],
+  },
+  { logo: logoFile('BP', 'bp'), keywords: ['station bp', 'essence bp'] },
+  { logo: logoFile('BlaBlaCar', 'blablacar'), keywords: ['blablacar'] },
+  { logo: siMetrodeparis, keywords: ['ratp', 'metro de paris'] },
+  { logo: siIledefrancemobilites, keywords: ['navigo', 'ile de france mobilites'] },
+  // Téléphone, énergie et courrier
+  { logo: logoFile('SFR', 'sfr'), keywords: ['sfr'] },
+  { logo: logoFile('Bouygues Telecom', 'bouygues-telecom'), keywords: ['bouygues'] },
+  {
+    logo: logoFile('Free', 'free'),
+    keywords: [
+      'free mobile',
+      'free box',
+      'freebox',
+      'forfait free',
+      'facture free',
+      'box free',
+    ],
+  },
+  { logo: logoFile('EDF', 'edf'), keywords: ['edf'] },
+  { logo: logoFile('Engie', 'engie'), keywords: ['engie'] },
+  { logo: logoFile('La Poste', 'la-poste'), keywords: ['la poste'] },
   // Abonnements et loisirs
+  { logo: logoFile('Canal+', 'canal'), keywords: ['canal plus'] },
+  { logo: logoFile('Disney+', 'disney-plus'), keywords: ['disney plus'] },
+  { logo: siTwitch, keywords: ['twitch'] },
   { logo: siNetflix, keywords: ['netflix'] },
   { logo: siSpotify, keywords: ['spotify'] },
   { logo: siYoutube, keywords: ['youtube'] },
@@ -146,6 +246,10 @@ const BRANDS: Brand[] = [
   { logo: siAirbnb, keywords: ['airbnb'] },
   { logo: siBookingdotcom, keywords: ['booking'] },
 ]
+
+function logoFile(title: string, fileName: string): LogoFile {
+  return { title, url: `/brands/${fileName}.svg` }
+}
 
 /** Retrouve l'enseigne citée dans une note (« Courses Lidl »), ou null */
 export function findBrand(note: string | null): Brand | null {
@@ -171,6 +275,8 @@ function simplifyText(text: string): string {
       .normalize('NFD')
       .replace(/\p{Diacritic}/gu, '')
       .toLowerCase()
+      // « Canal+ » s'écrit aussi « Canal plus »
+      .replace(/\+/g, ' plus ')
       // Tout ce qui n'est ni une lettre ni un chiffre devient un espace
       .replace(/[^a-z0-9]+/g, ' ')
       .trim()
