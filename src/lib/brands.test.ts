@@ -44,6 +44,18 @@ describe('findBrand', () => {
     expect(findTitle('Freebox')).toBe('Free')
   })
 
+  it('reconnaît un mot courant quand il est écrit seul', () => {
+    expect(findTitle('Free')).toBe('Free')
+    expect(findTitle('Orange')).toBe('Orange')
+    expect(findTitle('Menu sugar free')).toBeNull()
+  })
+
+  it('reconnaît les charges fixes', () => {
+    expect(findTitle('Facture EDF')).toBe('EDF')
+    expect(findTitle('Assurance MAIF')).toBe('MAIF')
+    expect(findTitle('Loyer')).toBeNull()
+  })
+
   it('ne trouve rien sans note ou pour une enseigne inconnue', () => {
     expect(findBrand(null)).toBeNull()
     expect(findBrand('Marché du samedi')).toBeNull()

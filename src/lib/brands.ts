@@ -77,10 +77,15 @@ export type Brand = {
   logo: SimpleIcon | LogoFile
   /** Ce qu'on écrit pour parler de l'enseigne : en minuscules, sans accent ni ponctuation */
   keywords: string[]
+  /**
+   * Un mot courant qui ne désigne l'enseigne que s'il est écrit seul :
+   * « Free » pour une charge fixe, mais pas « Entrée free »
+   */
+  wholeText?: string
 }
 
 /**
- * Les enseignes reconnues dans la note d'une dépense.
+ * Les enseignes reconnues dans la note d'une dépense ou le nom d'une charge fixe.
  * Les logos viennent de Simple Icons, et ceux de public/brands de Wikimedia Commons
  * (domaine public), sauf Subway et Decathlon, de theSVG (licence MIT). Ils restent des
  * marques déposées : on les affiche tels quels, seulement pour désigner l'enseigne.
@@ -188,6 +193,14 @@ const BRANDS: Brand[] = [
   { logo: siLydia, keywords: ['lydia app', 'appli lydia'] },
   { logo: siWise, keywords: ['wise'] },
   { logo: siHsbc, keywords: ['hsbc'] },
+  // Assurances et crédits
+  { logo: logoFile('MAIF', 'maif'), keywords: ['maif'] },
+  { logo: logoFile('AXA', 'axa'), keywords: ['axa'] },
+  { logo: logoFile('Allianz', 'allianz'), keywords: ['allianz'] },
+  { logo: logoFile('Groupama', 'groupama'), keywords: ['groupama'] },
+  { logo: logoFile('Generali', 'generali'), keywords: ['generali'] },
+  { logo: logoFile('AG2R La Mondiale', 'ag2r-la-mondiale'), keywords: ['ag2r'] },
+  { logo: logoFile('Cofidis', 'cofidis'), keywords: ['cofidis'] },
   // Transport
   { logo: siSncf, keywords: ['sncf'] },
   { logo: siShell, keywords: ['shell'] },
@@ -199,12 +212,18 @@ const BRANDS: Brand[] = [
   {
     logo: logoFile('TotalEnergies', 'totalenergies'),
     keywords: ['totalenergies', 'total energies', 'station total', 'essence total'],
+    wholeText: 'total',
   },
   { logo: logoFile('BP', 'bp'), keywords: ['station bp', 'essence bp'] },
   { logo: logoFile('BlaBlaCar', 'blablacar'), keywords: ['blablacar'] },
   { logo: siMetrodeparis, keywords: ['ratp', 'metro de paris'] },
   { logo: siIledefrancemobilites, keywords: ['navigo', 'ile de france mobilites'] },
-  // Téléphone, énergie et courrier
+  // Téléphone, énergie, eau et courrier
+  { logo: logoFile('Sosh', 'sosh'), keywords: ['sosh'] },
+  { logo: logoFile('Prixtel', 'prixtel'), keywords: ['prixtel'] },
+  { logo: logoFile('Eni', 'eni'), keywords: ['eni'] },
+  { logo: logoFile('Vattenfall', 'vattenfall'), keywords: ['vattenfall'] },
+  { logo: logoFile('Veolia', 'veolia'), keywords: ['veolia'] },
   { logo: logoFile('SFR', 'sfr'), keywords: ['sfr'] },
   { logo: logoFile('Bouygues Telecom', 'bouygues-telecom'), keywords: ['bouygues'] },
   {
@@ -217,12 +236,13 @@ const BRANDS: Brand[] = [
       'facture free',
       'box free',
     ],
+    wholeText: 'free',
   },
   { logo: logoFile('EDF', 'edf'), keywords: ['edf'] },
   { logo: logoFile('Engie', 'engie'), keywords: ['engie'] },
   { logo: logoFile('La Poste', 'la-poste'), keywords: ['la poste'] },
   // Abonnements et loisirs
-  { logo: logoFile('Canal+', 'canal'), keywords: ['canal plus'] },
+  { logo: logoFile('Canal+', 'canal'), keywords: ['canal plus'], wholeText: 'canal' },
   { logo: logoFile('Disney+', 'disney-plus'), keywords: ['disney plus'] },
   { logo: siTwitch, keywords: ['twitch'] },
   { logo: siNetflix, keywords: ['netflix'] },
@@ -240,6 +260,7 @@ const BRANDS: Brand[] = [
       'facture orange',
       'box orange',
     ],
+    wholeText: 'orange',
   },
   { logo: siSteam, keywords: ['steam'] },
   { logo: siPlaystation, keywords: ['playstation'] },
@@ -251,16 +272,20 @@ function logoFile(title: string, fileName: string): LogoFile {
   return { title, url: `/brands/${fileName}.svg` }
 }
 
-/** Retrouve l'enseigne citée dans une note (« Courses Lidl »), ou null */
-export function findBrand(note: string | null): Brand | null {
-  if (!note) {
+/** Retrouve l'enseigne citée dans un texte (« Courses Lidl », « Facture EDF »), ou null */
+export function findBrand(text: string | null): Brand | null {
+  if (!text) {
     return null
   }
 
   // Les espaces autour évitent de trouver « uber » dans « Hubert »
-  const words = ` ${simplifyText(note)} `
+  const simpleText = simplifyText(text)
+  const words = ` ${simpleText} `
   for (const brand of BRANDS) {
     if (brand.keywords.some((keyword) => words.includes(` ${keyword} `))) {
+      return brand
+    }
+    if (brand.wholeText === simpleText) {
       return brand
     }
   }

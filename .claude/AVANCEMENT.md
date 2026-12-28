@@ -7,14 +7,14 @@ Dernière mise à jour : 2026-12-28
 
 ## Où on en est
 
-Les étapes 1 à 65 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 66 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 21 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 65).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 66).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **66**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **67**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -82,6 +82,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 14. Étape 63 : si on change sa photo dans le Profil, pourquoi change-t-elle aussi dans la liste des dépenses sans recharger la page ?
 15. Étape 64 : dans la liste des enseignes, pourquoi « Uber Eats » est-il placé avant « Uber » ?
 16. Étape 65 : pourquoi ranger les logos dans `public/brands/` plutôt que d'écrire leurs dessins dans `brands.ts` ?
+17. Étape 66 : pourquoi « Free » écrit seul est-il reconnu, mais pas « Menu sugar free » ?
 
 ### Pistes pour la suite
 
@@ -150,6 +151,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 63 | Photo de profil à côté des noms (dernières dépenses, historique, salaires) : `MemberAvatar`, photos chargées une seule fois par `useMemberPhotos` |
 | 64 | Logos des enseignes : 54 enseignes reconnues dans la note (`findBrand`, `src/lib/brands.ts`), logo devant la dépense (`ExpenseIcon`) et pendant la saisie |
 | 65 | 53 logos français de plus (107 enseignes) : 11 de Simple Icons, 42 fichiers SVG dans `public/brands` ; « Canal+ » compris comme « Canal plus » |
+| 66 | Charges fixes : logo de l'enseigne reconnue dans le nom, à la place de la case de calendrier ; 12 enseignes de plus (119) ; mots courants reconnus s'ils sont écrits seuls (`wholeText` : Free, Orange, Total, Canal) |
 
 ## Provisoire
 
@@ -168,7 +170,10 @@ Rien de provisoire pour l'instant.
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
 - Mot de passe oublié : recharger la page pendant « Nouveau mot de passe » ramène à l'accueil
   sans changement.
-- Logos, encore manquants : LCL, Caisse d'Épargne, Casino, Biocoop, Sephora, Cdiscount, Gifi, Quick, O'Tacos, Paul, Esso
+- Logos demandés par l'utilisateur mais sans fichier libre : MAAF et Habitat 76. À ajouter s'il obtient le SVG et
+  l'autorisation (un fichier dans `public/brands`, une ligne dans `brands.ts`).
+- Charges fixes, limite : une charge en pause avec logo n'affiche plus son jour dans la liste.
+- Logos, encore manquants : Macif, Matmut, GMF, MGEN, Basic-Fit, Suez, LCL, Caisse d'Épargne, Casino, Biocoop, Sephora, Cdiscount, Gifi, Quick, O'Tacos, Paul, Esso
   (pas de fichier libre utilisable trouvé). Les logos en longueur (Intermarché, AliExpress) sont peu lisibles en petit.
 - Logos, limite : « action » affiche toujours le logo du magasin, même dans une autre phrase.
 - Photo de profil, limites : zoom avec la barre seulement (pas à deux doigts) ; recadrer demande de rechoisir la photo.
@@ -219,7 +224,8 @@ Rien de provisoire pour l'instant.
 - Photos des membres : jamais jointes aux dépenses (la même photo serait téléchargée à chaque ligne), toujours lues
   avec `MemberAvatar`.
 - Ajouter un logo : chercher d'abord dans `simple-icons` (attention aux noms : Super U s'y appelle « Magasins U »), sinon
-  sur Wikimedia Commons (vérifier « Public domain », le SVG doit avoir un `viewBox`) et le ranger dans `public/brands`.
+  sur Wikimedia Commons (vérifier « Public domain », le SVG doit avoir un `viewBox` et
+  rester lisible sur fond blanc ; espacer les téléchargements, le site bloque vite) et le ranger dans `public/brands`.
   Subway et Decathlon viennent de theSVG (licence MIT).
 - Logos des enseignes : bibliothèque `simple-icons` (fichiers libres, mais marques déposées : affichés tels quels, pour
   désigner l'enseigne). Pas de service en ligne, qui saurait où le foyer dépense. L'enseigne n'est pas stockée : elle se
