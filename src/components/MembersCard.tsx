@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import { getRoleLabel, type MemberRole } from '../lib/roles'
+import { Avatar } from './Avatar'
 
 type Member = {
   user_id: string
   role: MemberRole
-  profile: { display_name: string }
+  profile: { display_name: string; photo: string | null }
 }
 
 type MembersCardProps = {
@@ -28,7 +29,7 @@ export function MembersCard({ householdId, userId, isMainManager }: MembersCardP
     queryFn: async () => {
       const { data, error } = await supabase
         .from('members')
-        .select('user_id, role, profile:profiles(display_name)')
+        .select('user_id, role, profile:profiles(display_name, photo)')
         .eq('household_id', householdId)
         .order('joined_at')
         .overrideTypes<Member[], { merge: false }>()
@@ -84,12 +85,11 @@ export function MembersCard({ householdId, userId, isMainManager }: MembersCardP
 
           return (
             <li key={member.user_id} className="flex items-center gap-3 py-3">
-              <span
-                aria-hidden="true"
-                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-lg text-brand"
-              >
-                {member.profile.display_name.charAt(0).toUpperCase()}
-              </span>
+              <Avatar
+                displayName={member.profile.display_name}
+                photo={member.profile.photo}
+                sizeClasses="size-10 text-lg"
+              />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">
                   {member.profile.display_name}

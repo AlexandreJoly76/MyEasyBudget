@@ -4,7 +4,9 @@ import { CaretRightIcon, KeyIcon, SignOutIcon } from '@phosphor-icons/react'
 import { supabase } from '../lib/supabase'
 import { useProfile } from '../hooks/useProfile'
 import { DISPLAY_NAME_MAX_LENGTH, cleanDisplayName } from '../lib/profile'
+import { Avatar } from './Avatar'
 import { ChangePasswordForm } from './ChangePasswordForm'
+import { ProfilePhotoPicker } from './ProfilePhotoPicker'
 import { ThemePicker } from './ThemePicker'
 
 type ProfileScreenProps = {
@@ -33,15 +35,15 @@ export function ProfileScreen({ userId, email, roleLabel }: ProfileScreenProps) 
   return (
     <>
       <section className="mt-1 flex items-center gap-4">
-        <span
-          aria-hidden="true"
-          className="flex size-18 shrink-0 items-center justify-center rounded-full bg-brand-soft font-title text-[34px] text-brand"
-        >
-          {displayName.charAt(0).toUpperCase()}
-        </span>
+        <Avatar
+          displayName={displayName}
+          photo={profile.data.photo}
+          sizeClasses="size-18 text-[34px]"
+        />
         <div>
           <p className="text-lg font-semibold">{displayName}</p>
           <p className="text-muted first-letter:uppercase">{roleLabel} du foyer</p>
+          <ProfilePhotoPicker userId={userId} hasPhoto={profile.data.photo !== null} />
         </div>
       </section>
 
