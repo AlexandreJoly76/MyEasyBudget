@@ -1,32 +1,55 @@
 /** Côté de la photo enregistrée, en pixels : net même en grand sur le profil */
-const PHOTO_SIZE = 256
+export const PHOTO_SIZE = 256
 const JPEG_QUALITY = 0.8
 
-/** Le plus grand carré possible au centre d'une image */
-export function getCenterSquare(width: number, height: number) {
-  const size = Math.min(width, height)
+type Point = { x: number; y: number }
+
+/**
+ * La partie carrée de l'image à garder, autour du point choisi.
+ * Zoom 1 : le plus grand carré possible ; zoom 2 : un carré deux fois plus petit.
+ * Le carré ne sort jamais de l'image : près d'un bord, il s'arrête contre lui.
+ */
+export function getCropSquare(
+  width: number,
+  height: number,
+  center: Point,
+  zoom: number,
+) {
+  const size = Math.min(width, height) / zoom
   return {
-    x: (width - size) / 2,
-    y: (height - size) / 2,
+    x: clamp(center.x - size / 2, 0, width - size),
+    y: clamp(center.y - size / 2, 0, height - size),
     size,
   }
 }
 
-/**
- * Transforme l'image choisie en petite photo carrée, prête à enregistrer.
- * Redessiner l'image retire aussi ses informations cachées, comme le lieu de prise de vue.
- */
-export async function createProfilePhoto(file: File): Promise<string> {
-  const image = await loadImage(file)
-  const square = getCenterSquare(image.naturalWidth, image.naturalHeight)
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max)
+}
 
-  const canvas = document.createElement('canvas')
-  canvas.width = PHOTO_SIZE
-  canvas.height = PHOTO_SIZE
-  const context = canvas.getContext('2d')
-  if (!context) {
-    throw new Error('Ton navigateur ne peut pas préparer la photo.')
+/** Ouvre l'image choisie, ou explique pourquoi c'est impossible */
+export async function loadImage(file: File): Promise<HTMLImageElement> {
+  const url = URL.createObjectURL(file)
+  const image = new Image()
+  image.src = url
+  try {
+    await image.decode()
+  } catch {
+    throw new Error('Cette image ne peut pas être lue. Essaie avec une autre photo.')
+  } finally {
+    URL.revokeObjectURL(url)
   }
+  return image
+}
+
+/** Dessine dans le canvas la partie choisie de l'image */
+export function drawPhoto(
+  canvas: HTMLCanvasElement,
+  image: HTMLImageElement,
+  square: { x: number; y: number; size: number },
+) {
+  const context = canvas.getContext('2d')
+  if (!context) return
 
   // Le JPEG ne gère pas la transparence : sans fond blanc, elle deviendrait noire
   context.fillStyle = 'white'
@@ -42,19 +65,12 @@ export async function createProfilePhoto(file: File): Promise<string> {
     PHOTO_SIZE,
     PHOTO_SIZE,
   )
-  return canvas.toDataURL('image/jpeg', JPEG_QUALITY)
 }
 
-async function loadImage(file: File): Promise<HTMLImageElement> {
-  const url = URL.createObjectURL(file)
-  const image = new Image()
-  image.src = url
-  try {
-    await image.decode()
-  } catch {
-    throw new Error('Cette image ne peut pas être lue. Essaie avec une autre photo.')
-  } finally {
-    URL.revokeObjectURL(url)
-  }
-  return image
+/**
+ * Transforme le dessin en petite photo, prête à enregistrer.
+ * Elle ne contient plus les informations cachées de l'originale, comme le lieu de prise de vue.
+ */
+export function exportPhoto(canvas: HTMLCanvasElement): string {
+  return canvas.toDataURL('image/jpeg', JPEG_QUALITY)
 }

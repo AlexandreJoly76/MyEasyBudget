@@ -7,14 +7,14 @@ Dernière mise à jour : 2026-12-28
 
 ## Où on en est
 
-Les étapes 1 à 61 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 62 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 21 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 61).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 62).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **62**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **63**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -78,6 +78,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 10. Étape 59 : pourquoi ne pas supprimer le contour avec `outline-none` ?
 11. Étape 60 : Courses a 600 € de budget et 200 € dépensés ; combien retire `getEnvelopeCostCents`, et pourquoi pas 200 € ?
 12. Étape 61 : pourquoi réduire la photo dans le téléphone avant l'envoi, plutôt que d'afficher l'originale en petit ?
+13. Étape 62 : quand on tire la photo vers la droite, pourquoi soustraire le déplacement au centre au lieu de l'ajouter ?
 
 ### Pistes pour la suite
 
@@ -142,6 +143,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 59 | Historique : le contour de focus des filtres n'est plus coupé par la ligne qui défile (`py-1`, `mt-3` pour ne rien décaler) |
 | 60 | Accueil : le montant après enveloppes passe en grand, « Reste à ce jour » en petit ; une enveloppe coûte son budget, ou ses dépenses si elle le dépasse ou n'a pas de budget (`getEnvelopeCostCents`) |
 | 61 | Photo de profil : recadrée au centre et réduite à 256 px dans le navigateur (`src/lib/photo.ts`), affichée par `Avatar` (Profil, en-tête, membres), sinon l'initiale |
+| 62 | Cadrer sa photo de profil : `PhotoCropDialog`, déplacement au doigt et zoom, l'aperçu (`canvas`) est la photo enregistrée |
 
 ## Provisoire
 
@@ -160,7 +162,8 @@ Rien de provisoire pour l'instant.
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
 - Mot de passe oublié : recharger la page pendant « Nouveau mot de passe » ramène à l'accueil
   sans changement.
-- Photo de profil, limite : recadrage automatique au centre, sans zoom ni déplacement.
+- Photo de profil, limites : zoom avec la barre seulement (pas à deux doigts) ; recadrer demande de rechoisir la photo.
+  À vérifier : le déplacement au doigt sur un vrai iPhone (testé seulement à la souris).
 - Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails
   par heure, et seulement aux membres de l'équipe Supabase.

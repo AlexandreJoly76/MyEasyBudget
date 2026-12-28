@@ -1,7 +1,8 @@
 import { useRef, useState, type ChangeEvent } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
-import { createProfilePhoto } from '../lib/photo'
+import { loadImage } from '../lib/photo'
+import { PhotoCropDialog } from './PhotoCropDialog'
 
 type ProfilePhotoPickerProps = {
   userId: string
@@ -12,6 +13,8 @@ type ProfilePhotoPickerProps = {
 export function ProfilePhotoPicker({ userId, hasPhoto }: ProfilePhotoPickerProps) {
   const queryClient = useQueryClient()
   const fileInput = useRef<HTMLInputElement>(null)
+  // L'image choisie, tant qu'on est en train de la cadrer
+  const [imageToCrop, setImageToCrop] = useState<HTMLImageElement | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -23,8 +26,7 @@ export function ProfilePhotoPicker({ userId, hasPhoto }: ProfilePhotoPickerProps
     setLoading(true)
     setError('')
     try {
-      const photo = await createProfilePhoto(file)
-      await savePhoto(photo)
+      setImageToCrop(await loadImage(file))
     } catch (error) {
       setError(error instanceof Error ? error.message : 'La photo a un problème.')
     }
@@ -33,20 +35,23 @@ export function ProfilePhotoPicker({ userId, hasPhoto }: ProfilePhotoPickerProps
     input.value = ''
   }
 
-  async function handleRemove() {
-    setLoading(true)
-    setError('')
-    await savePhoto(null)
-    setLoading(false)
+  async function handleCropConfirm(photo: string) {
+    setImageToCrop(null)
+    await savePhoto(photo)
   }
 
+  /** Enregistre la photo, ou la retire avec null */
   async function savePhoto(photo: string | null) {
+    setLoading(true)
+    setError('')
     // .select('id') : si la RLS refuse, la ligne n'est pas modifiée et la liste est vide
     const { data, error } = await supabase
       .from('profiles')
       .update({ photo })
       .eq('id', userId)
       .select('id')
+
+    setLoading(false)
 
     if (error) {
       setError(error.message)
@@ -90,7 +95,7 @@ export function ProfilePhotoPicker({ userId, hasPhoto }: ProfilePhotoPickerProps
           <button
             type="button"
             disabled={loading}
-            onClick={handleRemove}
+            onClick={() => savePhoto(null)}
             className="py-2 text-sm font-semibold text-danger disabled:opacity-60"
           >
             Retirer
@@ -101,6 +106,13 @@ export function ProfilePhotoPicker({ userId, hasPhoto }: ProfilePhotoPickerProps
         <p role="alert" className="text-sm font-medium text-danger">
           {error}
         </p>
+      )}
+      {imageToCrop && (
+        <PhotoCropDialog
+          image={imageToCrop}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setImageToCrop(null)}
+        />
       )}
     </div>
   )
