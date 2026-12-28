@@ -66,6 +66,14 @@ describe('findBrand', () => {
     expect(findTitle('Copilot')).toBe('Microsoft Copilot')
   })
 
+  it('reconnaît Apple et ses services', () => {
+    expect(findTitle('Apple')).toBe('Apple')
+    expect(findTitle('Abonnement Apple TV')).toBe('Apple')
+    expect(findTitle('iCloud')).toBe('Apple')
+    // Le magasin passe avant le moyen de paiement
+    expect(findTitle('Lidl avec Apple Pay')).toBe('Lidl')
+  })
+
   it('ne trouve rien sans note ou pour une enseigne inconnue', () => {
     expect(findBrand(null)).toBeNull()
     expect(findBrand('Marché du samedi')).toBeNull()

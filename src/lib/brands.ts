@@ -294,7 +294,7 @@ const BRANDS: Brand[] = [
   { logo: siSpotify, keywords: ['spotify'] },
   { logo: siYoutube, keywords: ['youtube'] },
   { logo: siDeezer, keywords: ['deezer'] },
-  { logo: siApple, keywords: ['apple store', 'apple com', 'apple music', 'app store'] },
+  { logo: siApple, keywords: ['apple', 'icloud', 'app store', 'itunes'] },
   {
     logo: siOrange,
     keywords: [

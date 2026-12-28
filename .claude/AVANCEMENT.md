@@ -7,14 +7,14 @@ Dernière mise à jour : 2026-12-28
 
 ## Où on en est
 
-Les étapes 1 à 68 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 69 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 22 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 68).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 69).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **69**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **70**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -156,6 +156,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 66 | Charges fixes : logo de l'enseigne reconnue dans le nom, à la place de la case de calendrier ; 12 enseignes de plus (119) ; mots courants reconnus s'ils sont écrits seuls (`wholeText` : Free, Orange, Total, Canal) |
 | 67 | Logos des IA et outils en ligne : 17 enseignes de plus (136), dont ChatGPT, Claude, Gemini, Mistral ; Claude et Mistral reconnus seuls ou avec un nom précis |
 | 68 | Charges fixes : icône et couleur au choix quand le nom ne cite aucune enseigne (colonnes `icon` et `color`, `EnvelopeStylePicker` réutilisé), 7 icônes de plus, `BrandOrIcon` commun aux dépenses et aux charges, case de calendrier supprimée |
+| 69 | Logo Apple reconnu dans toutes les notes (« apple », iCloud, App Store, iTunes) |
 
 ## Provisoire
 
@@ -233,7 +234,7 @@ Rien de provisoire pour l'instant.
   Subway, Decathlon, Canva, Lovable, ChatGPT, Copilot, Grok et Midjourney viennent de theSVG (licence MIT).
 - Logos des enseignes : bibliothèque `simple-icons` (fichiers libres, mais marques déposées : affichés tels quels, pour
   désigner l'enseigne). Pas de service en ligne, qui saurait où le foyer dépense. L'enseigne n'est pas stockée : elle se
-  déduit de la note. Netto est exclu (logo de l'enseigne allemande) ; les mots courants (boulanger, orange, apple, Lydia)
+  déduit de la note. Netto est exclu (logo de l'enseigne allemande) ; les mots courants (boulanger, orange, Lydia)
   demandent un nom plus précis.
 - Charges fixes : le logo reconnu passe avant l'icône choisie ; la case de calendrier de la maquette est abandonnée
   (le jour reste écrit sous le nom).
