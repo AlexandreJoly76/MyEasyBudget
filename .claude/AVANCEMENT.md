@@ -3,18 +3,18 @@
 Fichier de suivi, mis à jour à la fin de chaque étape.
 Il dit où on en est, ce qui est provisoire et ce qui reste à faire.
 
-Dernière mise à jour : 2026-12-18 (fin de session, avant la limite de tokens hebdomadaire)
+Dernière mise à jour : 2026-12-28
 
 ## Où on en est
 
-Les étapes 1 à 59 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 60 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 20 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 59).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 60).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **60**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **61**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -75,6 +75,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 8. Étape 57 : pourquoi une icône maskable à part plutôt qu'une seule icône réduite ?
 9. Étape 58 : en « Automatique », pourquoi supprimer la clé du `localStorage` au lieu d'y écrire `'system'` ?
 10. Étape 59 : pourquoi ne pas supprimer le contour avec `outline-none` ?
+11. Étape 60 : Courses a 600 € de budget et 200 € dépensés ; combien retire `getEnvelopeCostCents`, et pourquoi pas 200 € ?
 
 ### Pistes pour la suite
 
@@ -137,6 +138,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 57 | Nouvelle icône de l'appli (enveloppe, jauge, timbre en euros, initiales MEB) : favicon, PNG 192/512, icône Apple et version maskable à part pour Android |
 | 58 | Choix de l'apparence dans le Profil (Automatique, Clair, Sombre), gardé dans `localStorage` : le sombre dépend de `data-theme` sur `<html>`, posé par un script de `index.html` puis par `src/lib/theme.ts` |
 | 59 | Historique : le contour de focus des filtres n'est plus coupé par la ligne qui défile (`py-1`, `mt-3` pour ne rien décaler) |
+| 60 | Accueil : le montant après enveloppes passe en grand, « Reste à ce jour » en petit ; une enveloppe coûte son budget, ou ses dépenses si elle le dépasse ou n'a pas de budget (`getEnvelopeCostCents`) |
 
 ## Provisoire
 
@@ -194,6 +196,8 @@ Rien de provisoire pour l'instant.
 - PWA sans service worker : les données sont chez Supabase (pas d'usage hors ligne) et un cache risquerait
   de garder une ancienne version après un déploiement.
 - Les confirmations passent par `ConfirmDialog`, jamais par `window.confirm`.
+- Accueil : le grand montant est celui d'après enveloppes, plus utile que le reste du jour ; il ne baisse que si une
+  enveloppe est dépassée ou n'a pas de budget. La maquette montre encore l'ancien ordre.
 - Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
 ## Questions ouvertes

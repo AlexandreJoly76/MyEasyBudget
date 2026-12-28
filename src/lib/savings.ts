@@ -3,32 +3,39 @@ type SavingsInput = {
   salaries: number[]
   /** Charges fixes du foyer, en centimes */
   fixedCharges: number[]
-  /** Dépenses de la période, en centimes */
-  expenses: number[]
-  /** Budget de chaque enveloppe, en centimes ; null si l'enveloppe n'a pas de budget */
-  budgets: (number | null)[]
+  /** Budget (null si l'enveloppe n'en a pas) et dépenses de la période, en centimes */
+  envelopes: { budgetCents: number | null; spentCents: number }[]
 }
 
 /**
  * Calcule ce que le foyer peut économiser sur la période :
- * - remainingCents : salaires − charges fixes − dépenses déjà faites ;
- * - minimumCents : salaires − charges fixes − budgets des enveloppes,
- *   c'est-à-dire ce qui reste si chaque enveloppe est dépensée en entier.
+ * - afterEnvelopesCents : salaires − charges fixes − coût des enveloppes,
+ *   c'est-à-dire ce qui restera si chaque enveloppe est dépensée en entier ;
+ * - remainingCents : salaires − charges fixes − dépenses déjà faites.
  */
-export function computeSavings({
-  salaries,
-  fixedCharges,
-  expenses,
-  budgets,
-}: SavingsInput) {
-  // Une enveloppe sans budget ne réserve rien
-  const budgetsTotal = sumCents(budgets.filter((budget) => budget !== null))
+export function computeSavings({ salaries, fixedCharges, envelopes }: SavingsInput) {
   const availableCents = sumCents(salaries) - sumCents(fixedCharges)
+  const spentCents = sumCents(envelopes.map((envelope) => envelope.spentCents))
+  const envelopesCostCents = sumCents(
+    envelopes.map((envelope) =>
+      getEnvelopeCostCents(envelope.budgetCents, envelope.spentCents),
+    ),
+  )
 
   return {
-    remainingCents: availableCents - sumCents(expenses),
-    minimumCents: availableCents - budgetsTotal,
+    afterEnvelopesCents: availableCents - envelopesCostCents,
+    remainingCents: availableCents - spentCents,
   }
+}
+
+/** Ce qu'une enveloppe coûtera au foyer sur la période */
+function getEnvelopeCostCents(budgetCents: number | null, spentCents: number): number {
+  // Sans budget, l'enveloppe ne réserve rien : elle coûte ce qui y est dépensé
+  if (budgetCents === null) {
+    return spentCents
+  }
+  // Son budget est mis de côté en entier ; si elle le dépasse, on compte la dépense réelle
+  return Math.max(budgetCents, spentCents)
 }
 
 /** Additionne des montants en centimes */
