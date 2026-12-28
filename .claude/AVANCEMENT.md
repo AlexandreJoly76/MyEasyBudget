@@ -7,14 +7,14 @@ Dernière mise à jour : 2026-12-28
 
 ## Où on en est
 
-Les étapes 1 à 63 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 64 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 21 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 63).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 64).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **64**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **65**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -80,6 +80,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 12. Étape 61 : pourquoi réduire la photo dans le téléphone avant l'envoi, plutôt que d'afficher l'originale en petit ?
 13. Étape 62 : quand on tire la photo vers la droite, pourquoi soustraire le déplacement au centre au lieu de l'ajouter ?
 14. Étape 63 : si on change sa photo dans le Profil, pourquoi change-t-elle aussi dans la liste des dépenses sans recharger la page ?
+15. Étape 64 : dans la liste des enseignes, pourquoi « Uber Eats » est-il placé avant « Uber » ?
 
 ### Pistes pour la suite
 
@@ -146,6 +147,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 61 | Photo de profil : recadrée au centre et réduite à 256 px dans le navigateur (`src/lib/photo.ts`), affichée par `Avatar` (Profil, en-tête, membres), sinon l'initiale |
 | 62 | Cadrer sa photo de profil : `PhotoCropDialog`, déplacement au doigt et zoom, l'aperçu (`canvas`) est la photo enregistrée |
 | 63 | Photo de profil à côté des noms (dernières dépenses, historique, salaires) : `MemberAvatar`, photos chargées une seule fois par `useMemberPhotos` |
+| 64 | Logos des enseignes : 54 enseignes reconnues dans la note (`findBrand`, `src/lib/brands.ts`), logo devant la dépense (`ExpenseIcon`) et pendant la saisie |
 
 ## Provisoire
 
@@ -164,6 +166,8 @@ Rien de provisoire pour l'instant.
 - Historique, suite : recherche dans les notes ; un ancien membre n'apparaît pas dans le filtre « Personne ».
 - Mot de passe oublié : recharger la page pendant « Nouveau mot de passe » ramène à l'accueil
   sans changement.
+- Logos, manquants dans `simple-icons` : U, Casino, Picard, Action, Amazon, Decathlon, Subway, Domino's, banques françaises…
+  À ajouter à la main si besoin. Les logos en longueur (Intermarché, AliExpress) sont peu lisibles en petit.
 - Photo de profil, limites : zoom avec la barre seulement (pas à deux doigts) ; recadrer demande de rechoisir la photo.
   À vérifier : le déplacement au doigt sur un vrai iPhone (testé seulement à la souris).
 - Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
@@ -211,6 +215,10 @@ Rien de provisoire pour l'instant.
   légère et profite de la RLS du profil ; Storage servira si on stocke un jour de grandes images.
 - Photos des membres : jamais jointes aux dépenses (la même photo serait téléchargée à chaque ligne), toujours lues
   avec `MemberAvatar`.
+- Logos des enseignes : bibliothèque `simple-icons` (fichiers libres, mais marques déposées : affichés tels quels, pour
+  désigner l'enseigne). Pas de service en ligne, qui saurait où le foyer dépense. L'enseigne n'est pas stockée : elle se
+  déduit de la note. Netto est exclu (logo de l'enseigne allemande) ; les mots courants (boulanger, orange, apple, Lydia)
+  demandent un nom plus précis.
 - Une période oubliée reste clôturable plus tard ; le gestionnaire peut corriger les chiffres avant et après la clôture.
 
 ## Questions ouvertes

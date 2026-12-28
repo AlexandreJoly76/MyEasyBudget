@@ -5,6 +5,8 @@ import { eurosToCents, formatEuros } from '../lib/money'
 import { formatSpentOnLabel, toLocalIsoDay } from '../lib/day'
 import { getRemainingAfterExpense } from '../lib/envelope'
 import { getEnvelopeColorClasses } from '../lib/envelopeStyle'
+import { findBrand } from '../lib/brands'
+import { BrandLogo } from './BrandLogo'
 import { EnvelopeIconDrawing } from './EnvelopeIcon'
 
 // Les enveloppes proposées au gestionnaire, avec leur icône et leur couleur
@@ -90,6 +92,8 @@ export function ExpenseForm({
   })
 
   const amountCents = eurosToCents(amount)
+  // L'enseigne reconnue pendant la frappe : son logo s'affichera dans l'historique
+  const brand = findBrand(note)
   // Pas besoin d'enveloppe : sans choix, la dépense ira dans « Divers »
   const canSubmit = amountCents > 0 && spentOn !== '' && !loading
 
@@ -272,14 +276,17 @@ export function ExpenseForm({
 
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold text-muted">Note</span>
-        <input
-          type="text"
-          maxLength={100}
-          placeholder="Facultatif, par exemple Lidl"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-          className="h-13 rounded-lg border border-line bg-surface px-4 text-base"
-        />
+        <span className="flex items-center gap-2">
+          <input
+            type="text"
+            maxLength={100}
+            placeholder="Facultatif, par exemple Lidl"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            className="h-13 min-w-0 flex-1 rounded-lg border border-line bg-surface px-4 text-base"
+          />
+          {brand && <BrandLogo brand={brand} />}
+        </span>
       </label>
 
       {/* La date s'affiche en toutes lettres. Le vrai champ date est posé dessus,
