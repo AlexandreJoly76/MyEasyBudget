@@ -139,7 +139,7 @@ function PostmarkStamp({ daysLeft }: { daysLeft: number }) {
       </svg>
       {/* Deux cercles l'un dans l'autre, avec le nombre de jours au centre */}
       <p className="relative flex size-22 items-center justify-center rounded-full border-[2.5px] border-current">
-        <span className="flex size-[74px] flex-col items-center justify-center rounded-full border border-current text-center leading-none">
+        <span className="flex size-18.5 flex-col items-center justify-center rounded-full border border-current text-center leading-none">
           <span className="font-title text-[26px]">{daysLeft}</span>
           <span className="mt-1 max-w-14 text-[11px] leading-tight font-bold">
             {getDaysLeftLabel(daysLeft)}
