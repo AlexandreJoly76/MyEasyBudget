@@ -1,11 +1,15 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import { ArrowClockwiseIcon } from '@phosphor-icons/react'
 import {
+  clamp,
   drawPhoto,
   exportPhoto,
   getCropSquare,
   getImageMove,
+  getTwoFingers,
+  normalizeAngle,
   PHOTO_SIZE,
+  type Point,
 } from '../lib/photo'
 
 const MAX_ZOOM = 4
@@ -16,7 +20,7 @@ type PhotoCropDialogProps = {
   onCancel: () => void
 }
 
-/** Fenêtre pour cadrer sa photo : on la déplace avec le doigt, on la tourne et on règle le zoom */
+/** Fenêtre pour cadrer sa photo : un doigt la déplace, deux doigts la tournent et la zooment */
 export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -28,10 +32,10 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
   // Le point de l'image placé au milieu du rond
   const [center, setCenter] = useState({ x: width / 2, y: height / 2 })
   const [zoom, setZoom] = useState(1)
-  // En degrés : 0, 90, 180 ou 270
+  // En degrés, entre -180 et 180
   const [rotation, setRotation] = useState(0)
-  // La dernière position du doigt pendant un déplacement, sinon null
-  const lastPointer = useRef<{ x: number; y: number } | null>(null)
+  // La dernière position de chaque doigt posé, retrouvée par son numéro (pointerId)
+  const fingers = useRef(new Map<number, Point>())
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -49,24 +53,49 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
     }
   }, [image, width, height, center, zoom, rotation])
 
-  function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
-    // Un seul doigt déplace la photo : on ignore les suivants
-    if (!event.isPrimary) return
-    // Le déplacement continue même si le doigt sort du rond
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    // Deux doigts suffisent pour tous les gestes : on ignore les suivants
+    if (fingers.current.size === 2) return
+    // Le geste continue même si le doigt sort de la zone
     event.currentTarget.setPointerCapture(event.pointerId)
-    lastPointer.current = { x: event.clientX, y: event.clientY }
+    fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
 
-  function handlePointerMove(event: PointerEvent<HTMLCanvasElement>) {
-    if (!event.isPrimary || !lastPointer.current) return
+  function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
+    if (!fingers.current.has(event.pointerId)) return
 
-    const screenMove = {
-      x: event.clientX - lastPointer.current.x,
-      y: event.clientY - lastPointer.current.y,
+    const [oldFirst, oldSecond] = [...fingers.current.values()]
+    fingers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+    const [first, second] = [...fingers.current.values()]
+
+    // Un seul doigt : on déplace la photo
+    if (!second) {
+      movePhoto(oldFirst, first)
+      return
     }
-    const imageMove = getImageMove(screenMove, rotation)
-    lastPointer.current = { x: event.clientX, y: event.clientY }
-    const displayedSize = event.currentTarget.clientWidth
+
+    // Deux doigts : leur milieu déplace la photo, leur écart la zoome, leur angle la tourne
+    const before = getTwoFingers(oldFirst, oldSecond)
+    const after = getTwoFingers(first, second)
+    movePhoto(before.middle, after.middle)
+    setZoom((currentZoom) =>
+      clamp((currentZoom * after.distance) / before.distance, 1, MAX_ZOOM),
+    )
+    setRotation((currentRotation) =>
+      normalizeAngle(currentRotation + after.angle - before.angle),
+    )
+  }
+
+  function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
+    fingers.current.delete(event.pointerId)
+  }
+
+  /** Déplace la photo comme le doigt, d'un point de l'écran à un autre */
+  function movePhoto(from: Point, to: Point) {
+    if (!canvasRef.current) return
+
+    const displayedSize = canvasRef.current.clientWidth
+    const move = getImageMove({ x: to.x - from.x, y: to.y - from.y }, rotation)
 
     setCenter((currentCenter) => {
       const square = getCropSquare(width, height, currentCenter, zoom)
@@ -74,19 +103,14 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
       const scale = square.size / displayedSize
       // Tirer la photo vers la droite montre ce qui est à gauche : on soustrait
       return {
-        x: square.x + square.size / 2 - imageMove.x * scale,
-        y: square.y + square.size / 2 - imageMove.y * scale,
+        x: square.x + square.size / 2 - move.x * scale,
+        y: square.y + square.size / 2 - move.y * scale,
       }
     })
   }
 
-  function handlePointerEnd() {
-    lastPointer.current = null
-  }
-
-  function handleRotate() {
-    // Après 270°, on revient à 0°
-    setRotation((rotation + 90) % 360)
+  function handleQuarterTurn() {
+    setRotation(normalizeAngle(rotation + 90))
   }
 
   function handleConfirm() {
@@ -107,32 +131,28 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
           Cadre ta photo
         </h2>
         <p className="mt-2 text-muted">
-          Déplace-la avec le doigt, tourne-la et règle le zoom.
+          Un doigt pour la déplacer, deux doigts pour la tourner et zoomer.
         </p>
 
-        {/* touch-none : le doigt déplace la photo au lieu de faire défiler la page */}
-        <canvas
-          ref={canvasRef}
-          width={PHOTO_SIZE}
-          height={PHOTO_SIZE}
+        {/* Toute la largeur réagit aux doigts : à deux, ils débordent facilement du rond.
+            touch-none : ils bougent la photo au lieu de faire défiler ou zoomer la page */}
+        <div
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          className="mx-auto mt-5 size-64 cursor-grab touch-none rounded-full active:cursor-grabbing"
-        />
-
-        <button
-          type="button"
-          onClick={handleRotate}
-          className="mx-auto mt-4 flex h-11 items-center gap-2 rounded-lg border border-line bg-background px-4 font-semibold"
+          className="mt-3 cursor-grab touch-none py-2 active:cursor-grabbing"
         >
-          <ArrowClockwiseIcon size={20} />
-          Tourner
-        </button>
+          <canvas
+            ref={canvasRef}
+            width={PHOTO_SIZE}
+            height={PHOTO_SIZE}
+            className="mx-auto size-64 rounded-full"
+          />
+        </div>
 
         <label className="mt-3 flex items-center gap-3">
-          <span className="text-[15px] font-semibold text-muted">Zoom</span>
+          <span className="w-12 text-[15px] font-semibold text-muted">Zoom</span>
           <input
             type="range"
             min={1}
@@ -143,6 +163,30 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
             className="h-11 min-w-0 flex-1 accent-brand"
           />
         </label>
+
+        {/* Sur ordinateur, il n'y a pas deux doigts : cette barre règle aussi l'angle */}
+        <div className="flex items-center gap-3">
+          <label className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="w-12 text-[15px] font-semibold text-muted">Angle</span>
+            <input
+              type="range"
+              min={-180}
+              max={180}
+              step={1}
+              value={rotation}
+              onChange={(e) => setRotation(Number(e.target.value))}
+              className="h-11 min-w-0 flex-1 accent-brand"
+            />
+          </label>
+          <button
+            type="button"
+            aria-label="Tourner d'un quart de tour"
+            onClick={handleQuarterTurn}
+            className="flex size-11 items-center justify-center rounded-lg border border-line bg-background"
+          >
+            <ArrowClockwiseIcon size={20} />
+          </button>
+        </div>
 
         <div className="mt-4 grid grid-cols-2 gap-2">
           <button

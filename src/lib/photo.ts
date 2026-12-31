@@ -2,12 +2,13 @@
 export const PHOTO_SIZE = 256
 const JPEG_QUALITY = 0.8
 
-type Point = { x: number; y: number }
+export type Point = { x: number; y: number }
 
 /**
  * La partie carrée de l'image à garder, autour du point choisi.
  * Zoom 1 : le plus grand carré possible ; zoom 2 : un carré deux fois plus petit.
  * Le carré ne sort jamais de l'image : près d'un bord, il s'arrête contre lui.
+ * Le rond affiché tient dans ce carré : il reste donc rempli, quel que soit l'angle de la photo.
  */
 export function getCropSquare(
   width: number,
@@ -23,7 +24,7 @@ export function getCropSquare(
   }
 }
 
-function clamp(value: number, min: number, max: number): number {
+export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
@@ -32,16 +33,38 @@ function clamp(value: number, min: number, max: number): number {
  * Exemple : photo tournée de 90°, glisser vers le bas suit la largeur de l'image.
  */
 export function getImageMove(move: Point, rotation: number): Point {
-  if (rotation === 90) {
-    return { x: move.y, y: -move.x }
+  // L'image a tourné dans un sens : on tourne le déplacement dans l'autre sens
+  const angle = toRadians(-rotation)
+  return {
+    x: move.x * Math.cos(angle) - move.y * Math.sin(angle),
+    y: move.x * Math.sin(angle) + move.y * Math.cos(angle),
   }
-  if (rotation === 180) {
-    return { x: -move.x, y: -move.y }
+}
+
+/** Ce que forment deux doigts posés : leur milieu, leur écart et l'angle de la ligne qui les relie */
+export function getTwoFingers(first: Point, second: Point) {
+  const gapX = second.x - first.x
+  const gapY = second.y - first.y
+  return {
+    middle: { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 },
+    distance: Math.hypot(gapX, gapY),
+    angle: (Math.atan2(gapY, gapX) * 180) / Math.PI,
   }
-  if (rotation === 270) {
-    return { x: -move.y, y: move.x }
+}
+
+/** Ramène un angle entre -180 et 180 degrés : 190° et -170° sont la même position */
+export function normalizeAngle(angle: number): number {
+  if (angle > 180) {
+    return angle - 360
   }
-  return move
+  if (angle < -180) {
+    return angle + 360
+  }
+  return angle
+}
+
+function toRadians(degrees: number): number {
+  return (degrees * Math.PI) / 180
 }
 
 /** Ouvre l'image choisie, ou explique pourquoi c'est impossible */
@@ -59,7 +82,7 @@ export async function loadImage(file: File): Promise<HTMLImageElement> {
   return image
 }
 
-/** Dessine dans le canvas la partie choisie de l'image, tournée de 0, 90, 180 ou 270 degrés */
+/** Dessine dans le canvas la partie choisie de l'image, tournée de l'angle choisi (en degrés) */
 export function drawPhoto(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
@@ -76,18 +99,10 @@ export function drawPhoto(
   // Le canvas tourne autour de son coin : on place d'abord ce point au milieu du dessin
   context.save()
   context.translate(PHOTO_SIZE / 2, PHOTO_SIZE / 2)
-  context.rotate((rotation * Math.PI) / 180)
-  context.drawImage(
-    image,
-    square.x,
-    square.y,
-    square.size,
-    square.size,
-    -PHOTO_SIZE / 2,
-    -PHOTO_SIZE / 2,
-    PHOTO_SIZE,
-    PHOTO_SIZE,
-  )
+  context.rotate(toRadians(rotation))
+  context.scale(PHOTO_SIZE / square.size, PHOTO_SIZE / square.size)
+  // Le centre du carré choisi tombe au milieu du dessin
+  context.drawImage(image, -square.x - square.size / 2, -square.y - square.size / 2)
   // Sans ce retour à zéro, le prochain dessin tournerait en plus de celui-ci
   context.restore()
 }
