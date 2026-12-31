@@ -27,6 +27,23 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
 }
 
+/**
+ * Le déplacement du doigt sur l'écran, traduit dans le sens de l'image d'origine.
+ * Exemple : photo tournée de 90°, glisser vers le bas suit la largeur de l'image.
+ */
+export function getImageMove(move: Point, rotation: number): Point {
+  if (rotation === 90) {
+    return { x: move.y, y: -move.x }
+  }
+  if (rotation === 180) {
+    return { x: -move.x, y: -move.y }
+  }
+  if (rotation === 270) {
+    return { x: -move.y, y: move.x }
+  }
+  return move
+}
+
 /** Ouvre l'image choisie, ou explique pourquoi c'est impossible */
 export async function loadImage(file: File): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file)
@@ -42,11 +59,12 @@ export async function loadImage(file: File): Promise<HTMLImageElement> {
   return image
 }
 
-/** Dessine dans le canvas la partie choisie de l'image */
+/** Dessine dans le canvas la partie choisie de l'image, tournée de 0, 90, 180 ou 270 degrés */
 export function drawPhoto(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   square: { x: number; y: number; size: number },
+  rotation: number,
 ) {
   const context = canvas.getContext('2d')
   if (!context) return
@@ -54,17 +72,24 @@ export function drawPhoto(
   // Le JPEG ne gère pas la transparence : sans fond blanc, elle deviendrait noire
   context.fillStyle = 'white'
   context.fillRect(0, 0, PHOTO_SIZE, PHOTO_SIZE)
+
+  // Le canvas tourne autour de son coin : on place d'abord ce point au milieu du dessin
+  context.save()
+  context.translate(PHOTO_SIZE / 2, PHOTO_SIZE / 2)
+  context.rotate((rotation * Math.PI) / 180)
   context.drawImage(
     image,
     square.x,
     square.y,
     square.size,
     square.size,
-    0,
-    0,
+    -PHOTO_SIZE / 2,
+    -PHOTO_SIZE / 2,
     PHOTO_SIZE,
     PHOTO_SIZE,
   )
+  // Sans ce retour à zéro, le prochain dessin tournerait en plus de celui-ci
+  context.restore()
 }
 
 /**

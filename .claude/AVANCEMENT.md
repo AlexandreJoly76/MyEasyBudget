@@ -3,18 +3,18 @@
 Fichier de suivi, mis à jour à la fin de chaque étape.
 Il dit où on en est, ce qui est provisoire et ce qui reste à faire.
 
-Dernière mise à jour : 2026-12-28
+Dernière mise à jour : 2026-12-31
 
 ## Où on en est
 
-Les étapes 1 à 69 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
+Les étapes 1 à 70 sont terminées, commitées et poussées sur https://my-easy-budget.vercel.app.
 Les 22 migrations sont appliquées sur Supabase.
 
 L'installation de la PWA a été testée sur le téléphone de l'utilisateur le 2026-12-15.
 
 La refonte « Nouvelle direction » est terminée : les 13 écrans de la maquette sont codés (étapes 42 à 54),
 plus « Nouvelle enveloppe » (56), la nouvelle icône (57) et le choix clair / sombre (58).
-Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 69).
+Le dépôt est propre : tout est commité et poussé sur `main` (dernier commit : étape 70).
 Prochaine étape : à choisir dans « À faire plus tard ».
 
 À vérifier : le lien du mail de confirmation d'inscription ramène sur l'appli en ligne (`emailRedirectTo`,
@@ -33,7 +33,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
   et des exemples complets tirés du projet. On avance étape par étape, fichier par fichier, sans traîner.
   Claude relit, signale les erreurs en les illustrant et en les expliquant.
 - **Style de code** : humain et lisible, pas de sur-factorisation (voir `PRINCIPES_DE_DEVELOPPEMENT.md`).
-- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **70**) :
+- **Déroulé d'une étape** (numérotées à la suite : la prochaine est la **71**) :
   1. Claude prépare l'étape dans une copie de travail hors du projet (`git archive HEAD` + lien vers
      `node_modules`), lance Prettier, lint, `npx vitest run` et `npm run build`, puis vérifie le rendu à
      390 × 844 en clair et en sombre.
@@ -85,6 +85,7 @@ corrections appliquées (ternaire imbriqué, erreur de copie silencieuse, `isMan
 17. Étape 66 : pourquoi « Free » écrit seul est-il reconnu, mais pas « Menu sugar free » ?
 18. Étape 67 : « Claude » écrit seul affiche le logo, mais pas « Cadeau pour Claude » : quelle propriété de `brands.ts` permet ça ?
 19. Étape 68 : pourquoi les colonnes `icon` et `color` ont-elles une valeur par défaut dans la migration ?
+20. Étape 70 : que vaudrait `rotation` au 4ᵉ appui sans le `% 360`, et que ferait `getImageMove` au 5ᵉ ?
 
 ### Pistes pour la suite
 
@@ -157,6 +158,7 @@ dessiner puis coder la modification d'une charge fixe, archiver une enveloppe, l
 | 67 | Logos des IA et outils en ligne : 17 enseignes de plus (136), dont ChatGPT, Claude, Gemini, Mistral ; Claude et Mistral reconnus seuls ou avec un nom précis |
 | 68 | Charges fixes : icône et couleur au choix quand le nom ne cite aucune enseigne (colonnes `icon` et `color`, `EnvelopeStylePicker` réutilisé), 7 icônes de plus, `BrandOrIcon` commun aux dépenses et aux charges, case de calendrier supprimée |
 | 69 | Logo Apple reconnu dans toutes les notes (« apple », iCloud, App Store, iTunes) |
+| 70 | Retours utilisateurs : bouton « Tourner » (quarts de tour) dans le cadrage de la photo (`getImageMove` traduit le geste du doigt), icône manette « Jeux vidéo » |
 
 ## Provisoire
 
@@ -181,7 +183,7 @@ Rien de provisoire pour l'instant.
 - Logos, encore manquants : Macif, Matmut, GMF, MGEN, Basic-Fit, Suez, LCL, Caisse d'Épargne, Casino, Biocoop, Sephora, Cdiscount, Gifi, Quick, O'Tacos, Paul, Esso
   (pas de fichier libre utilisable trouvé). Les logos en longueur (Intermarché, AliExpress) sont peu lisibles en petit.
 - Logos, limite : « action » affiche toujours le logo du magasin, même dans une autre phrase.
-- Photo de profil, limites : zoom avec la barre seulement (pas à deux doigts) ; recadrer demande de rechoisir la photo.
+- Photo de profil, limites : rotation par quarts de tour seulement ; zoom avec la barre seulement (pas à deux doigts) ; recadrer demande de rechoisir la photo.
   À vérifier : le déplacement au doigt sur un vrai iPhone (testé seulement à la souris).
 - Profil : changer son adresse mail (demande un SMTP personnalisé pour le mail de confirmation).
 - Mails : brancher un service d'envoi (Custom SMTP) ; le service de test de Supabase n'envoie que 2 à 3 mails

@@ -25,7 +25,7 @@ export function EnvelopeStylePicker({
     <>
       <fieldset>
         <legend className="mb-2.5 text-[15px] font-semibold text-muted">Icône</legend>
-        {/* Les 28 icônes tiennent en 4 lignes de 7, dessinées dans la couleur choisie */}
+        {/* 7 icônes par ligne, dessinées dans la couleur choisie */}
         <div className="grid grid-cols-7 gap-1">
           {ENVELOPE_ICONS.map((choice) => {
             const isSelected = choice.key === icon

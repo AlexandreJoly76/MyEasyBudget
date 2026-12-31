@@ -1,5 +1,12 @@
 import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
-import { drawPhoto, exportPhoto, getCropSquare, PHOTO_SIZE } from '../lib/photo'
+import { ArrowClockwiseIcon } from '@phosphor-icons/react'
+import {
+  drawPhoto,
+  exportPhoto,
+  getCropSquare,
+  getImageMove,
+  PHOTO_SIZE,
+} from '../lib/photo'
 
 const MAX_ZOOM = 4
 
@@ -9,7 +16,7 @@ type PhotoCropDialogProps = {
   onCancel: () => void
 }
 
-/** Fenêtre pour cadrer sa photo : on la déplace avec le doigt et on règle le zoom */
+/** Fenêtre pour cadrer sa photo : on la déplace avec le doigt, on la tourne et on règle le zoom */
 export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -21,6 +28,8 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
   // Le point de l'image placé au milieu du rond
   const [center, setCenter] = useState({ x: width / 2, y: height / 2 })
   const [zoom, setZoom] = useState(1)
+  // En degrés : 0, 90, 180 ou 270
+  const [rotation, setRotation] = useState(0)
   // La dernière position du doigt pendant un déplacement, sinon null
   const lastPointer = useRef<{ x: number; y: number } | null>(null)
 
@@ -36,9 +45,9 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
   useEffect(() => {
     if (canvasRef.current) {
       const square = getCropSquare(width, height, center, zoom)
-      drawPhoto(canvasRef.current, image, square)
+      drawPhoto(canvasRef.current, image, square, rotation)
     }
-  }, [image, width, height, center, zoom])
+  }, [image, width, height, center, zoom, rotation])
 
   function handlePointerDown(event: PointerEvent<HTMLCanvasElement>) {
     // Un seul doigt déplace la photo : on ignore les suivants
@@ -51,8 +60,11 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
   function handlePointerMove(event: PointerEvent<HTMLCanvasElement>) {
     if (!event.isPrimary || !lastPointer.current) return
 
-    const moveX = event.clientX - lastPointer.current.x
-    const moveY = event.clientY - lastPointer.current.y
+    const screenMove = {
+      x: event.clientX - lastPointer.current.x,
+      y: event.clientY - lastPointer.current.y,
+    }
+    const imageMove = getImageMove(screenMove, rotation)
     lastPointer.current = { x: event.clientX, y: event.clientY }
     const displayedSize = event.currentTarget.clientWidth
 
@@ -62,14 +74,19 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
       const scale = square.size / displayedSize
       // Tirer la photo vers la droite montre ce qui est à gauche : on soustrait
       return {
-        x: square.x + square.size / 2 - moveX * scale,
-        y: square.y + square.size / 2 - moveY * scale,
+        x: square.x + square.size / 2 - imageMove.x * scale,
+        y: square.y + square.size / 2 - imageMove.y * scale,
       }
     })
   }
 
   function handlePointerEnd() {
     lastPointer.current = null
+  }
+
+  function handleRotate() {
+    // Après 270°, on revient à 0°
+    setRotation((rotation + 90) % 360)
   }
 
   function handleConfirm() {
@@ -89,7 +106,9 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
         <h2 id={titleId} className="font-title text-xl">
           Cadre ta photo
         </h2>
-        <p className="mt-2 text-muted">Déplace-la avec le doigt et règle le zoom.</p>
+        <p className="mt-2 text-muted">
+          Déplace-la avec le doigt, tourne-la et règle le zoom.
+        </p>
 
         {/* touch-none : le doigt déplace la photo au lieu de faire défiler la page */}
         <canvas
@@ -103,7 +122,16 @@ export function PhotoCropDialog({ image, onConfirm, onCancel }: PhotoCropDialogP
           className="mx-auto mt-5 size-64 cursor-grab touch-none rounded-full active:cursor-grabbing"
         />
 
-        <label className="mt-5 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={handleRotate}
+          className="mx-auto mt-4 flex h-11 items-center gap-2 rounded-lg border border-line bg-background px-4 font-semibold"
+        >
+          <ArrowClockwiseIcon size={20} />
+          Tourner
+        </button>
+
+        <label className="mt-3 flex items-center gap-3">
           <span className="text-[15px] font-semibold text-muted">Zoom</span>
           <input
             type="range"
